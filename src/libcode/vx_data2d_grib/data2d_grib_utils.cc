@@ -527,6 +527,21 @@ const bool has_bms = r.bms_flag;
 unixtime init_ut, valid_ut;
 int bms_flag, accum;
 
+   //
+   //  skip thinned and reduced grids rather than sizing a plane from the
+   //  "not applicable" marker and reading past the end of the record
+   //
+
+if ( nx == grib1_not_applicable_dim || ny == grib1_not_applicable_dim )  {
+
+   mlog << Warning << "\nget_data_plane() -> "
+        << "skipping GRIB1 record " << r.rec_num
+        << ", which is on an unsupported thinned or reduced grid ("
+        << nx << ", " << ny << ").\n\n";
+
+   return false;
+
+}
 
 plane.set_size(nx, ny);
 
