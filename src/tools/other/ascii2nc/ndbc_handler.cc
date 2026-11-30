@@ -508,8 +508,8 @@ double NdbcHandler::_extractDouble(const DataLine &data_line, int ptr) const
   // MET #3342 Use a regular expression to match a wider variety of
   //           missing data values
   // Construct the regex once, since this is called for every value
-  static const regex missing_regex("^[-]*99[9]*$|^[-]*99[9]*\\.[0]*$");
-  if (c == "MM" || regex_match(c, missing_regex)) {
+  if (static const regex missing_regex("^[-]*99[9]*$|^[-]*99[9]*\\.[0]*$");
+      c == "MM" || regex_match(c, missing_regex)) {
     return bad_data_double;
   }
 
