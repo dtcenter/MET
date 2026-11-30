@@ -1832,26 +1832,33 @@ void InterpInfo::validate() {
 //
 ///////////////////////////////////////////////////////////////////////////////
 
-void check_ugrid_method(InterpMthd mthd, UGridInterpUse use, const char *caller) {
+static const vector<InterpMthd> &ugrid_methods(UGridInterpUse use) {
 
-   static const vector point_methods = {
+   static const vector<InterpMthd> point_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
       InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::DW_Mean,
       InterpMthd::AW_Mean, InterpMthd::Bilin,   InterpMthd::Best };
-   static const vector smoothing_methods = {
+   static const vector<InterpMthd> smoothing_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
       InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::AW_Mean };
-   static const vector regrid_methods = {
+   static const vector<InterpMthd> regrid_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
       InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::DW_Mean,
       InterpMthd::Bilin,   InterpMthd::AW_Mean };
 
-   const auto &supported =
-      (use == UGridInterpUse::Smoothing ? smoothing_methods :
-       use == UGridInterpUse::Regrid    ? regrid_methods    : point_methods);
+   switch(use) {
+      case UGridInterpUse::Smoothing: return smoothing_methods;
+      case UGridInterpUse::Regrid:    return regrid_methods;
+      default:                        return point_methods;
+   }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
+void check_ugrid_method(InterpMthd mthd, UGridInterpUse use, const char *caller) {
 
    ConcatString choices;
-   for(const auto &m : supported) {
+   for(const auto &m : ugrid_methods(use)) {
       if(m == mthd) return;
       if(!choices.empty()) choices << ", ";
       choices << interpmthd_to_string(m);
