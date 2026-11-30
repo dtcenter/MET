@@ -59,13 +59,13 @@
   </test>
 
   <!-- MET #3593 regrid from the unstructured grid using the closest cells. -->
-  <!-- NEAREST is the reference for the run time of the other methods.     -->
 
   <test name="grid_stat_ugrid_mpas_regrid_nearest">
     <exec>&MET_BIN;/grid_stat</exec>
     <env>
       <pair><name>REGRID_METHOD</name>   <value>NEAREST</value></pair>
       <pair><name>REGRID_WIDTH</name>    <value>1</value></pair>
+      <pair><name>UGRID_MAX_DISTANCE_KM</name> <value>NA</value></pair>
       <pair><name>OUTPUT_PREFIX</name>   <value>UGRID_MPAS_REGRID_NEAREST</value></pair>
     </env>
     <param> \
@@ -85,6 +85,7 @@
     <env>
       <pair><name>REGRID_METHOD</name>   <value>UW_MEAN</value></pair>
       <pair><name>REGRID_WIDTH</name>    <value>3</value></pair>
+      <pair><name>UGRID_MAX_DISTANCE_KM</name> <value>NA</value></pair>
       <pair><name>OUTPUT_PREFIX</name>   <value>UGRID_MPAS_REGRID_UW_MEAN</value></pair>
     </env>
     <param> \
@@ -104,6 +105,7 @@
     <env>
       <pair><name>REGRID_METHOD</name>   <value>MAX</value></pair>
       <pair><name>REGRID_WIDTH</name>    <value>3</value></pair>
+      <pair><name>UGRID_MAX_DISTANCE_KM</name> <value>NA</value></pair>
       <pair><name>OUTPUT_PREFIX</name>   <value>UGRID_MPAS_REGRID_MAX</value></pair>
     </env>
     <param> \
@@ -123,6 +125,7 @@
     <env>
       <pair><name>REGRID_METHOD</name>   <value>DW_MEAN</value></pair>
       <pair><name>REGRID_WIDTH</name>    <value>3</value></pair>
+      <pair><name>UGRID_MAX_DISTANCE_KM</name> <value>NA</value></pair>
       <pair><name>OUTPUT_PREFIX</name>   <value>UGRID_MPAS_REGRID_DW_MEAN</value></pair>
     </env>
     <param> \
@@ -142,6 +145,7 @@
     <env>
       <pair><name>REGRID_METHOD</name>   <value>BILIN</value></pair>
       <pair><name>REGRID_WIDTH</name>    <value>2</value></pair>
+      <pair><name>UGRID_MAX_DISTANCE_KM</name> <value>NA</value></pair>
       <pair><name>OUTPUT_PREFIX</name>   <value>UGRID_MPAS_REGRID_BILIN</value></pair>
     </env>
     <param> \
@@ -153,6 +157,29 @@
     <output>
       <stat>&OUTPUT_DIR;/grid_stat_ugrid/grid_stat_UGRID_MPAS_REGRID_BILIN_120000L_20120409_120000V.stat</stat>
       <grid_nc>&OUTPUT_DIR;/grid_stat_ugrid/grid_stat_UGRID_MPAS_REGRID_BILIN_120000L_20120409_120000V_pairs.nc</grid_nc>
+    </output>
+  </test>
+
+  <!-- Cells beyond ugrid_max_distance_km count as missing data for vld_thresh, -->
+  <!-- so some points of the verification grid are bad data.                    -->
+
+  <test name="grid_stat_ugrid_mpas_regrid_median">
+    <exec>&MET_BIN;/grid_stat</exec>
+    <env>
+      <pair><name>REGRID_METHOD</name>   <value>MEDIAN</value></pair>
+      <pair><name>REGRID_WIDTH</name>    <value>3</value></pair>
+      <pair><name>UGRID_MAX_DISTANCE_KM</name> <value>150</value></pair>
+      <pair><name>OUTPUT_PREFIX</name>   <value>UGRID_MPAS_REGRID_MEDIAN</value></pair>
+    </env>
+    <param> \
+      &DATA_DIR_UGRID;/mpas/diag.2012-04-09_12.00.00_reduced.nc \
+      &DATA_DIR_MODEL;/grib2/gfsanl/gfsanl_4_20120409_1200_000.grb2 \
+      &CONFIG_DIR;/GridStatConfig_ugrid_mpas_regrid \
+      -outdir &OUTPUT_DIR;/grid_stat_ugrid -v 1
+    </param>
+    <output>
+      <stat>&OUTPUT_DIR;/grid_stat_ugrid/grid_stat_UGRID_MPAS_REGRID_MEDIAN_120000L_20120409_120000V.stat</stat>
+      <grid_nc>&OUTPUT_DIR;/grid_stat_ugrid/grid_stat_UGRID_MPAS_REGRID_MEDIAN_120000L_20120409_120000V_pairs.nc</grid_nc>
     </output>
   </test>
 
