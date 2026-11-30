@@ -11,7 +11,6 @@
 #include <cmath>
 
 #include "vx_regrid.h"
-#include "config_util.h"
 #include "interp_mthd.h"
 #include "interp_util.h"
 #include "GridTemplate.h"
@@ -171,7 +170,11 @@ static void check_ugrid_regrid(const Grid & from_grid, const RegridInfo & info) 
    // AW_MEAN_CNTR is rejected with its own message
    if(!from_grid.is_ugrid() || info.method == InterpMthd::AW_Mean_Cntr) return;
 
-   check_ugrid_method(info.method, UGridInterpUse::Regrid, "check_ugrid_regrid() -> ");
+   // Check the method against the list for regridding
+   InterpInfo regrid_info;
+   regrid_info.n_interp = 1;
+   regrid_info.method.add(interpmthd_to_string(info.method));
+   regrid_info.validate_ugrid(UGridInterpUse::Regrid, "check_ugrid_regrid() -> ");
 }
 
 ////////////////////////////////////////////////////////////////////////
