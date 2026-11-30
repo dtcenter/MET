@@ -1827,11 +1827,12 @@ void InterpInfo::validate() {
 // the width * width closest faces. The distance-weighted mean and the
 // bilinear interpolation are not supported for smoothing since each
 // face is its own closest face, and the best match since there is no
-// observation value.
+// observation value. Regridding also supports the area-weighted mean,
+// but not the best match.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
-void InterpInfo::validate_ugrid(UGridInterpUse use, const char *caller) const {
+void check_ugrid_method(InterpMthd mthd, UGridInterpUse use, const char *caller) {
 
    static const vector point_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
@@ -1840,26 +1841,35 @@ void InterpInfo::validate_ugrid(UGridInterpUse use, const char *caller) const {
    static const vector smoothing_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
       InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::AW_Mean };
+   static const vector regrid_methods = {
+      InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
+      InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::DW_Mean,
+      InterpMthd::Bilin,   InterpMthd::AW_Mean };
 
    const auto &supported =
-      (use == UGridInterpUse::Smoothing ? smoothing_methods : point_methods);
+      (use == UGridInterpUse::Smoothing ? smoothing_methods :
+       use == UGridInterpUse::Regrid    ? regrid_methods    : point_methods);
 
+   ConcatString choices;
+   for(const auto &m : supported) {
+      if(m == mthd) return;
+      if(!choices.empty()) choices << ", ";
+      choices << interpmthd_to_string(m);
+   }
+
+   mlog << Error << "\n" << caller
+        << "the \"" << interpmthd_to_string(mthd) << "\" "
+        << (use == UGridInterpUse::Regrid ? "regridding method is not supported from"
+                                          : "interpolation method is not supported for")
+        << " the unstructured grid. Choose from " << choices << ".\n\n";
+   exit(1);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+
+void InterpInfo::validate_ugrid(UGridInterpUse use, const char *caller) const {
    for(int i=0; i<n_interp; i++) {
-
-      if(InterpMthd methodi = string_to_interpmthd(method[i].c_str());
-         std::find(supported.begin(), supported.end(), methodi) != supported.end()) continue;
-
-      ConcatString choices;
-      for(const auto &m : supported) {
-         if(!choices.empty()) choices << ", ";
-         choices << interpmthd_to_string(m);
-      }
-
-      mlog << Error << "\n" << caller
-           << "the \"" << method[i] << "\" interpolation method is not "
-           << "supported for the unstructured grid. Choose from "
-           << choices << ".\n\n";
-      exit(1);
+      check_ugrid_method(string_to_interpmthd(method[i].c_str()), use, caller);
    }
 }
 
