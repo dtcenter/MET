@@ -137,6 +137,7 @@ extern ConcatString    parse_conf_ugrid_coordinates_file(Dictionary *dict);
 extern ConcatString    parse_conf_ugrid_dataset(Dictionary *dict);
 extern ConcatString    parse_conf_ugrid_map_config(Dictionary *dict);
 extern double          parse_conf_ugrid_max_distance_km(Dictionary *dict);
+extern void            check_ugrid_method(InterpMthd, UGridInterpUse, const char *caller);
 extern void            parse_add_conf_ugrid_metadata_map(
                           Dictionary *dict,
                           std::map<ConcatString,StringArray> *m);

@@ -11,6 +11,7 @@
 #include <cmath>
 
 #include "vx_regrid.h"
+#include "config_util.h"
 #include "interp_mthd.h"
 #include "interp_util.h"
 #include "GridTemplate.h"
@@ -167,28 +168,10 @@ DataPlane met_regrid_generic(const DataPlane & from_data,
 
 static void check_ugrid_regrid(const Grid & from_grid, const RegridInfo & info) {
 
-   if(!from_grid.is_ugrid()) return;
-
-   static const vector supported = {
-      InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
-      InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::DW_Mean,
-      InterpMthd::Bilin,   InterpMthd::AW_Mean };
-
    // AW_MEAN_CNTR is rejected with its own message
-   if(info.method == InterpMthd::AW_Mean_Cntr) return;
+   if(!from_grid.is_ugrid() || info.method == InterpMthd::AW_Mean_Cntr) return;
 
-   ConcatString choices;
-   for(const auto &m : supported) {
-      if(m == info.method) return;
-      if(!choices.empty()) choices << ", ";
-      choices << interpmthd_to_string(m);
-   }
-
-   mlog << Error << "\ncheck_ugrid_regrid() -> "
-        << "the \"" << interpmthd_to_string(info.method)
-        << "\" regridding method is not supported from the unstructured "
-        << "grid. Choose from " << choices << ".\n\n";
-   exit(1);
+   check_ugrid_method(info.method, UGridInterpUse::Regrid, "check_ugrid_regrid() -> ");
 }
 
 ////////////////////////////////////////////////////////////////////////

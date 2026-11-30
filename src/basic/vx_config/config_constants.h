@@ -289,7 +289,8 @@ struct BootInfo {
 
 enum class UGridInterpUse {
    Point,     // Interpolation to the point observations (Point-Stat)
-   Smoothing  // Smoothing of the gridded fields (Grid-Stat)
+   Smoothing, // Smoothing of the gridded fields (Grid-Stat)
+   Regrid     // Regridding from the unstructured grid
 };
 
 struct InterpInfo {
