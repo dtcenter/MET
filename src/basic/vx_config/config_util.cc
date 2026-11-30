@@ -1832,51 +1832,43 @@ void InterpInfo::validate() {
 //
 ///////////////////////////////////////////////////////////////////////////////
 
-static const vector<InterpMthd> &ugrid_methods(UGridInterpUse use) {
+void InterpInfo::validate_ugrid(UGridInterpUse use, const char *caller) const {
 
-   static const vector<InterpMthd> point_methods = {
+   static const vector point_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
       InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::DW_Mean,
       InterpMthd::AW_Mean, InterpMthd::Bilin,   InterpMthd::Best };
-   static const vector<InterpMthd> smoothing_methods = {
+   static const vector smoothing_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
       InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::AW_Mean };
-   static const vector<InterpMthd> regrid_methods = {
+   static const vector regrid_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
       InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::DW_Mean,
       InterpMthd::Bilin,   InterpMthd::AW_Mean };
 
-   switch(use) {
-      case UGridInterpUse::Smoothing: return smoothing_methods;
-      case UGridInterpUse::Regrid:    return regrid_methods;
-      default:                        return point_methods;
-   }
-}
+   const auto *selected = &point_methods;
+   if(use == UGridInterpUse::Smoothing)   selected = &smoothing_methods;
+   else if(use == UGridInterpUse::Regrid) selected = &regrid_methods;
+   const auto &supported = *selected;
 
-///////////////////////////////////////////////////////////////////////////////
-
-void check_ugrid_method(InterpMthd mthd, UGridInterpUse use, const char *caller) {
-
-   ConcatString choices;
-   for(const auto &m : ugrid_methods(use)) {
-      if(m == mthd) return;
-      if(!choices.empty()) choices << ", ";
-      choices << interpmthd_to_string(m);
-   }
-
-   mlog << Error << "\n" << caller
-        << "the \"" << interpmthd_to_string(mthd) << "\" "
-        << (use == UGridInterpUse::Regrid ? "regridding method is not supported from"
-                                          : "interpolation method is not supported for")
-        << " the unstructured grid. Choose from " << choices << ".\n\n";
-   exit(1);
-}
-
-///////////////////////////////////////////////////////////////////////////////
-
-void InterpInfo::validate_ugrid(UGridInterpUse use, const char *caller) const {
    for(int i=0; i<n_interp; i++) {
-      check_ugrid_method(string_to_interpmthd(method[i].c_str()), use, caller);
+
+      if(InterpMthd methodi = string_to_interpmthd(method[i].c_str());
+         std::find(supported.begin(), supported.end(), methodi) != supported.end()) continue;
+
+      ConcatString choices;
+      for(const auto &m : supported) {
+         if(!choices.empty()) choices << ", ";
+         choices << interpmthd_to_string(m);
+      }
+
+      mlog << Error << "\n" << caller
+           << "the \"" << method[i] << "\" "
+           << (use == UGridInterpUse::Regrid ? "regridding method is not supported from"
+                                             : "interpolation method is not supported for")
+           << " the unstructured grid. Choose from "
+           << choices << ".\n\n";
+      exit(1);
    }
 }
 
