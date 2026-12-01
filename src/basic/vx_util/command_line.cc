@@ -1206,6 +1206,24 @@ return status;
 ////////////////////////////////////////////////////////////////////////
 
 
+void add_command_words(StringArray & cmd, const char * text)
+
+{
+
+if ( ! text )  return;
+
+const StringArray words = ConcatString(text).split(" \t\n\r\f\v");
+
+for (int j=0; j<words.n(); ++j)  cmd.add(words[j]);
+
+return;
+
+}
+
+
+////////////////////////////////////////////////////////////////////////
+
+
 void spawn_command_or_exit(const StringArray & cmd, const char * description,
                            const char * caller)
 

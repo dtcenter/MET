@@ -399,7 +399,7 @@ path << cs_erase
 tmp_ascii_path = make_temp_file_name(path.text(), nullptr);
 tmp_ascii_path << ".txt";
 
-command.add(UserPathToPython);                      //  user's path to python
+add_command_words(command, UserPathToPython.c_str());   //  user's path to python
 command.add(replace_path(write_tmp_mpr_wrapper));   //  write_tmp_mpr.py
 command.add(tmp_ascii_path);                        //  temporary ascii output filename
 command.add(UserScriptPath);                        //  user's script name
