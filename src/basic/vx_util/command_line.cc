@@ -1206,15 +1206,38 @@ return status;
 ////////////////////////////////////////////////////////////////////////
 
 
-void add_command_words(StringArray & cmd, const char * text)
+int add_command_words(StringArray & cmd, const char * text)
 
 {
 
-if ( ! text )  return;
+if ( ! text )  return 0;
 
-const StringArray words = ConcatString(text).split(" \t\n\r\f\v");
+const StringArray words = ConcatString(text).split(command_word_delims);
 
 for (int j=0; j<words.n(); ++j)  cmd.add(words[j]);
+
+return words.n();
+
+}
+
+
+////////////////////////////////////////////////////////////////////////
+
+
+void add_python_exe_or_exit(StringArray & cmd, const char * python_exe,
+                            const char * caller)
+
+{
+
+if ( add_command_words(cmd, python_exe) == 0 )  {
+
+   mlog << Error << "\n" << caller
+        << "the MET_PYTHON_EXE environment variable is set but empty! "
+        << "Set it to the path of a Python executable or unset it.\n\n";
+
+   exit ( 1 );
+
+}
 
 return;
 

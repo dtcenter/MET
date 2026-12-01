@@ -245,12 +245,31 @@ extern int spawn_command(const StringArray & cmd);
 ////////////////////////////////////////////////////////////////////////
 
    //
+   //  Whitespace characters that separate the words of a command
+   //
+
+static const char command_word_delims [] = " \t\n\r\f\v";
+
+   //
    //  Split text on whitespace and add each word to cmd as a separate
    //  argument.  spawn_command() runs no shell, so a value such as
    //  MET_PYTHON_EXE="/usr/bin/env python3" must be split here.
+   //  Returns the number of words added.
    //
 
-extern void add_command_words(StringArray & cmd, const char * text);
+extern int add_command_words(StringArray & cmd, const char * text);
+
+
+////////////////////////////////////////////////////////////////////////
+
+   //
+   //  Add the words of the MET_PYTHON_EXE value to cmd, and exit with
+   //  an error naming the caller if it holds none, which happens when
+   //  the variable is set to an empty or all-whitespace string.
+   //
+
+extern void add_python_exe_or_exit(StringArray & cmd, const char * python_exe,
+                                   const char * caller);
 
 
 ////////////////////////////////////////////////////////////////////////

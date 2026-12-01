@@ -567,7 +567,7 @@ static bool user_python_point_data(const char *user_script_name,
    ConcatString tmp_file_name(make_temp_file_name(path.text(), nullptr));
 
    StringArray command;
-   add_command_words(command, user_ppath);       // user's path to python
+   add_python_exe_or_exit(command, user_ppath, method_name);
    command.add(replace_path(write_tmp_nc));      // write_tmp_nc.py
    command.add(tmp_file_name);                   // temporary output filename
    command.add(user_script_name);                // user's script name
