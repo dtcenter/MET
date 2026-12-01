@@ -695,7 +695,18 @@ void TrackPoint::set_wind(int n, const QuadInfo &w) {
 ////////////////////////////////////////////////////////////////////////
 
 bool TrackPoint::has(const ATCFTrackLine &l) const {
-   return TrackLines.has(l.get_line());
+   return has(l.valid(), l.lead(), l.get_line());
+}
+
+////////////////////////////////////////////////////////////////////////
+
+bool TrackPoint::has(unixtime valid, int lead, const std::string &line) const {
+
+   // A line is only added to a TrackPoint with the same valid and
+   // lead times, so skip the string search when those differ
+   if(ValidTime != valid || LeadTime != lead) return false;
+
+   return TrackLines.has(line);
 }
 
 ////////////////////////////////////////////////////////////////////////
