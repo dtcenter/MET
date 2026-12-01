@@ -139,12 +139,7 @@
     </output>
   </test>
 
-  <!--
-    MET #2698 A single job reads the input files directly rather than
-    through a temporary file. Check that an empty input file, and one
-    containing only a blank line, do not stop the remaining input files
-    from being read. The output should match running without them.
-  -->
+  <!-- MET #2698 empty input files do not stop reading -->
 
   <test name="stat_analysis_FILTER_EMPTY_FILES">
     <exec>touch &OUTPUT_DIR;/stat_analysis_ps/empty_file.stat; \

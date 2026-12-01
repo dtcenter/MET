@@ -1213,12 +1213,7 @@ if ( CurFileNumber < 0 )  open();
 
 int status = CurLDF >> a;
 
-   // Move on to the next file until a line is read or none remain.
-   // Loop rather than try once, since an empty file yields no line
-   // at all. Do not require the stream to have failed: a line with
-   // no items, such as a blank line, also returns 0 while the stream
-   // is still good. Each file then ends at its first unreadable line,
-   // as when the files were read one at a time.
+   // MET #2698 skip to the next file until a line is read
 
 while ( !status )  {
 
