@@ -105,11 +105,7 @@
     </output>
   </test>
 
-  <!--
-    MET #2698 Check that an empty input file, and one containing only a
-    blank line, do not stop the remaining input files from being read.
-    The output should match running without them.
-  -->
+  <!-- MET #2698 empty input files do not stop reading -->
 
   <test name="tc_stat_FILTER_EMPTY_FILES">
     <exec>mkdir -p &OUTPUT_DIR;/tc_stat; \
