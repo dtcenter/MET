@@ -1029,9 +1029,9 @@
     "last_status": "ok"
   },
   "https://github.com/dtcenter/MET/issues/3593": {
-    "last_seen": "2026-11-20T22:37:35Z",
-    "last_checked": "2026-11-20T22:37:35Z",
-    "last_success": "2026-11-20T22:37:35Z",
+    "last_seen": "2026-12-01T22:00:04Z",
+    "last_checked": "2026-12-01T22:00:04Z",
+    "last_success": "2026-12-01T22:00:04Z",
     "failure_count": 0,
     "last_status": "ok"
   },
