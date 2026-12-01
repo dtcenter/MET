@@ -105,4 +105,28 @@
     </output>
   </test>
 
+  <!--
+    MET #2698 Check that an empty input file, and one containing only a
+    blank line, do not stop the remaining input files from being read.
+    The output should match running without them.
+  -->
+
+  <test name="tc_stat_FILTER_EMPTY_FILES">
+    <exec>mkdir -p &OUTPUT_DIR;/tc_stat; \
+          touch &OUTPUT_DIR;/tc_stat/empty_file.tcst; \
+          echo "" > &OUTPUT_DIR;/tc_stat/blank_line.tcst; \
+          &MET_BIN;/tc_stat</exec>
+    <param> \
+      -lookin &OUTPUT_DIR;/tc_pairs/al132020_CONSENSUS.tcst \
+              &OUTPUT_DIR;/tc_stat/empty_file.tcst \
+              &OUTPUT_DIR;/tc_stat/blank_line.tcst \
+              &OUTPUT_DIR;/tc_pairs/al022013_interp12_fill.tcst \
+      -job filter -dump_row &OUTPUT_DIR;/tc_stat/FILTER_EMPTY_FILES.tcst \
+      -v 2
+    </param>
+    <output>
+      <stat>&OUTPUT_DIR;/tc_stat/FILTER_EMPTY_FILES.tcst</stat>
+    </output>
+  </test>
+
 </met_test>
