@@ -113,10 +113,11 @@
           echo "" > &OUTPUT_DIR;/tc_stat/blank_line.tcst; \
           &MET_BIN;/tc_stat</exec>
     <param> \
-      -lookin &OUTPUT_DIR;/tc_pairs/al132020_CONSENSUS.tcst \
-              &OUTPUT_DIR;/tc_stat/empty_file.tcst \
+      -lookin &OUTPUT_DIR;/tc_stat/empty_file.tcst \
+              &OUTPUT_DIR;/tc_pairs/al132020_CONSENSUS.tcst \
               &OUTPUT_DIR;/tc_stat/blank_line.tcst \
               &OUTPUT_DIR;/tc_pairs/al022013_interp12_fill.tcst \
+              &OUTPUT_DIR;/tc_stat/empty_file.tcst \
       -job filter -dump_row &OUTPUT_DIR;/tc_stat/FILTER_EMPTY_FILES.tcst \
       -v 2
     </param>
