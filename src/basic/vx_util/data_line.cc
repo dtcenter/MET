@@ -1213,15 +1213,20 @@ if ( CurFileNumber < 0 )  open();
 
 int status = CurLDF >> a;
 
-   // Check read status
+   // Move on to the next file until a line is read or none remain.
+   // Loop rather than try once, since an empty file yields no line
+   // at all. Do not require the stream to have failed: a line with
+   // no items, such as a blank line, also returns 0 while the stream
+   // is still good. Each file then ends at its first unreadable line,
+   // as when the files were read one at a time.
 
-if ( !status && !CurLDF.ok() )  {
+while ( !status )  {
+
+   // Check for the last file
+   if ( CurFileNumber + 1 >= static_cast<int>(Filenames.size()) )  return 0;
 
    // Increment the file index
    CurFileNumber++;
-
-   // Check for the last file
-   if ( CurFileNumber == static_cast<int>(Filenames.size()) )  return 0;
 
    // Open the next file
    CurLDF.close();
@@ -1241,7 +1246,7 @@ if ( !status && !CurLDF.ok() )  {
    // Read the next line
    status = CurLDF >> a;
 
-} // end if
+} // end while
 
 return status;
 
