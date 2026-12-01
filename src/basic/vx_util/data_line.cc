@@ -1217,6 +1217,14 @@ int status = CurLDF >> a;
 
 while ( !status )  {
 
+   // Report a file that ended before its last line
+   if ( CurLDF.ok() )  {
+      mlog << Debug(2) << "Stopped reading file " << CurFileNumber + 1
+           << " of " << Filenames.size() << " at unreadable line "
+           << CurLDF.last_line_number() + 1 << ": "
+           << Filenames[CurFileNumber] << "\n";
+   }
+
    // Check for the last file
    if ( CurFileNumber + 1 >= static_cast<int>(Filenames.size()) )  return 0;
 

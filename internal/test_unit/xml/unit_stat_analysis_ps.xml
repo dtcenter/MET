@@ -146,10 +146,11 @@
           echo "" > &OUTPUT_DIR;/stat_analysis_ps/blank_line.stat; \
           &MET_BIN;/stat_analysis</exec>
     <param> \
-      -lookin &DATA_DIR_MODEL;/time_series_met_6.0/error_nt_StatCast_GHI_20150806-20150806_14z.stat \
-              &OUTPUT_DIR;/stat_analysis_ps/empty_file.stat \
+      -lookin &OUTPUT_DIR;/stat_analysis_ps/empty_file.stat \
+              &DATA_DIR_MODEL;/time_series_met_6.0/error_nt_StatCast_GHI_20150806-20150806_14z.stat \
               &OUTPUT_DIR;/stat_analysis_ps/blank_line.stat \
               &DATA_DIR_MODEL;/time_series_met_6.0/error_nt_StatCast_GHI_20150807-20150807_14z.stat \
+              &OUTPUT_DIR;/stat_analysis_ps/empty_file.stat \
       -job filter -line_type MPR \
       -dump_row &OUTPUT_DIR;/stat_analysis_ps/FILTER_EMPTY_FILES.stat \
       -v 1
