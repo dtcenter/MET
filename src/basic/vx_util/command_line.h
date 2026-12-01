@@ -245,6 +245,17 @@ extern int spawn_command(const StringArray & cmd);
 ////////////////////////////////////////////////////////////////////////
 
    //
+   //  Split text on whitespace and add each word to cmd as a separate
+   //  argument.  spawn_command() runs no shell, so a value such as
+   //  MET_PYTHON_EXE="/usr/bin/env python3" must be split here.
+   //
+
+extern void add_command_words(StringArray & cmd, const char * text);
+
+
+////////////////////////////////////////////////////////////////////////
+
+   //
    //  Log cmd at Debug(4) under the given description, run it with
    //  spawn_command(), and exit if it fails.  Caller names the calling
    //  function for the error message.
