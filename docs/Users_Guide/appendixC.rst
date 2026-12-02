@@ -461,11 +461,13 @@ Spearman Rank Correlation Coefficient :math:`(\rho_{s})`
 
 Called "SP_CORR" in CNT :numref:`table_PS_format_info_CNT`
 
-The Spearman rank correlation coefficient (:math:`\rho_{s}`) is a robust measure of association that is based on the ranks of the forecast and observed values rather than the actual values. That is, the forecast and observed samples are ordered from smallest to largest and rank values (from 1 to **n**, where **n** is the total number of pairs) are assigned. The pairs of forecast-observed ranks are then used to compute a correlation coefficient, analogous to the Pearson correlation coefficient, **r**.
+The Spearman rank correlation coefficient (:math:`\rho_{s}`) is a robust measure of association that is based on the ranks of the forecast and observed values rather than the actual values. That is, the forecast and observed samples are ordered from smallest to largest and rank values (from 1 to **n**, where **n** is the total number of pairs) are assigned. Tied values are assigned the mean of the ranks they span. The pairs of forecast-observed ranks are then used to compute a correlation coefficient, analogous to the Pearson correlation coefficient, **r**. MET computes :math:`\rho_{s}` in this way, as the Pearson correlation coefficient of the ranks.
 
 A simpler formulation of the Spearman-rank correlation is based on differences between each of the pairs of ranks (denoted as :math:`d_{i}`):
 
-.. math:: \rho_{s} = \frac{6}{n(n^2 - 1)} \sum_{i=1}^n d_i^2
+.. math:: \rho_{s} = 1 - \frac{6}{n(n^2 - 1)} \sum_{i=1}^n d_i^2
+
+This simpler formulation is exact only when there are no tied values. When ties are present, it differs from the Pearson correlation coefficient of the ranks.
 
 Like **r**, the Spearman rank correlation coefficient ranges between -1 and 1; a value of 1 indicates perfect correlation and a value of -1 indicates perfect negative correlation. A value of 0 indicates that the forecasts and observations are not correlated.
 
@@ -474,11 +476,19 @@ Kendall's Tau Statistic ( :math:`\tau`)
 
 Called "KT_CORR" in CNT output :numref:`table_PS_format_info_CNT`
 
-Kendall's Tau statistic ( :math:`\tau`) is a robust measure of the level of association between the forecast and observation pairs. It is defined as
+Kendall's Tau statistic ( :math:`\tau`) is a robust measure of the level of association between the forecast and observation pairs. It is computed by comparing each ( :math:`f_{i}, o_{i}`) pair with every other ( :math:`f_{j}, o_{j}`) pair in the sample, for a total of :math:`n(n - 1) / 2` comparisons. Each comparison is classified as follows:
 
-.. math:: \tau = \frac{N_C - N_D}{n(n - 1) / 2}
+* Concordant, if the forecast and observation values are ordered the same way, that is, if :math:`f_i > f_j` and :math:`o_i > o_j`, or :math:`f_i < f_j` and :math:`o_i < o_j`.
+* Discordant, if they are ordered in opposite ways, that is, if :math:`f_i > f_j` and :math:`o_i < o_j`, or :math:`f_i < f_j` and :math:`o_i > o_j`.
+* A forecast tie, if :math:`f_i = f_j` and :math:`o_i \neq o_j`.
+* An observation tie, if :math:`f_i \neq f_j` and :math:`o_i = o_j`.
+* Not counted, if :math:`f_i = f_j` and :math:`o_i = o_j`.
 
-where :math:`N_C` is the number of "concordant" pairs and :math:`N_D` is the number of "discordant" pairs. Concordant pairs are identified by comparing each pair with all other pairs in the sample; this can be done most easily by ordering all of the ( :math:`f_{i}, o_{i}`) pairs according to :math:`f_{i}`, in which case the :math:`o_{i}` values won't necessarily be in order. The number of concordant matches of a particular pair with other pairs is computed by counting the number of pairs (with larger values) for which the value of :math:`o_i` for the current pair is exceeded (that is, pairs for which the values of **f** and **o** are both larger than the value for the current pair). Once this is done, :math:`N_C` is computed by summing the counts for all pairs. The total number of possible pairs is :math:`n(n - 1) / 2`; thus, the number of discordant pairs is :math:`N_D = n(n - 1) / 2 - N_C`.
+Let :math:`N_C` be the number of concordant comparisons, :math:`N_D` the number of discordant comparisons, :math:`T_f` the number of forecast ties, and :math:`T_o` the number of observation ties. MET computes the tie-corrected version of the statistic, known as Kendall's :math:`\tau_b`:
+
+.. math:: \tau = \frac{N_C - N_D}{\sqrt{(N_C + N_D + T_f)(N_C + N_D + T_o)}}
+
+When there are no ties, the denominator reduces to :math:`n(n - 1) / 2`, and :math:`\tau` is the same as the simpler :math:`\tau_a` statistic, :math:`(N_C - N_D) / (n(n - 1) / 2)`.
 
 Like **r** and :math:`\rho_{s}`, Kendall's Tau ( :math:`\tau`) ranges between -1 and 1; a value of 1 indicates perfect association (concordance) and a value of -1 indicates perfect negative association. A value of 0 indicates that the forecasts and observations are not associated.
 
@@ -620,7 +630,7 @@ The anomaly correlation coefficient is equivalent to the Pearson correlation coe
 
 .. math:: \text{Anomaly Correlation} = \frac{\sum(f_i - {c_f}_i)(o_i - {c_o}_i)}{\sqrt{\sum(f_i - {c_f}_i)^2} \sqrt{\sum(o_i - {c_o}_i)^2}} .
 
-The centered anomaly correlation coefficient (ANOM_CORR) which includes the mean error is defined as:
+The centered anomaly correlation coefficient (ANOM_CORR), which removes the mean error by subtracting the mean forecast and observed anomalies, is defined as:
 
 .. only:: latex
 
@@ -630,7 +640,7 @@ The centered anomaly correlation coefficient (ANOM_CORR) which includes the mean
 
   .. math:: \text{ANOM_CORR } = \frac{ \overline{[(f - c_f) - \overline{(f - c_f)}][(o - c_o) - \overline{(o - c_o)}]}}{ \sqrt{ \overline{( (f - c_f) - \overline{(f - c_f)})^2} \overline{( (o - c_o) - \overline{(o - c_o)})^2}}}
 
-The uncentered anomaly correlation coefficient (ANOM_CORR_UNCNTR) which does not include the mean errors is defined as:
+The uncentered anomaly correlation coefficient (ANOM_CORR_UNCNTR), which does not subtract the mean anomalies and therefore includes the mean error, is defined as:
 
 .. math:: \text{Anomaly Correlation Raw } = \frac{ \overline{(f - c_f)(o - c_o)}}{ \sqrt{\overline{(f - c_f)^2} \overline{(o - c_o)^2}}}
 
@@ -1022,11 +1032,11 @@ Let :math:`\text{J}` be the number of categories, then both the forecast, :math:
 :math:`F_m = \sum_{j=1}^m (f_j)` and :math:`O_m = \sum_{j=1}^m (o_j), m = 1,…,J`.
 
 
-To clarify, :math:`F_1 = f_1` is the first component of :math:`F_m`, :math:`F_2 = f_1+f_2`, etc., and :math:`F_J = 1`. Similarly, if :math:`o_j = 1` and :math:`i < j`, then :math:`O_i = 0` and when :math:`i >= j`, :math:`O_i = 1`, and of course, :math:`O_J = 1`. Finally, the RPS is defined to be:
+To clarify, :math:`F_1 = f_1` is the first component of :math:`F_m`, :math:`F_2 = f_1+f_2`, etc., and :math:`F_J = 1`. Similarly, if :math:`o_j = 1` and :math:`i < j`, then :math:`O_i = 0` and when :math:`i >= j`, :math:`O_i = 1`, and of course, :math:`O_J = 1`. Since :math:`F_J - O_J = 0`, the J-th term contributes nothing, and the :math:`\text{J}` categories are defined by :math:`\text{J} - 1` thresholds. Finally, the RPS is defined to be:
 
-.. math:: \text{RPS} = \sum_{m=1}^J (F_m - O_m)^2 = \sum_{m=1}^J BS_m,
+.. math:: \text{RPS} = \frac{1}{J - 1} \sum_{m=1}^{J - 1} (F_m - O_m)^2 = \frac{1}{J - 1} \sum_{m=1}^{J - 1} BS_m,
 
-where :math:`BS_m` is the Brier score for the m-th category (:ref:`Tödter and Ahrens, 2012 <Tödter-2012>`). Subsequently, the RPS lends itself to a decomposition into reliability, resolution and uncertainty components, noting that each component is aggregated over the different categories; these are written to the columns named "RPS_REL", "RPS_RES" and "RPS_UNC" in RPS output :numref:`table_ES_header_info_es_out_RPS`.
+where :math:`BS_m` is the Brier score for the m-th cumulative category (:ref:`Tödter and Ahrens, 2012 <Tödter-2012>`). MET normalizes the RPS by the number of thresholds, :math:`\text{J} - 1`, so that it ranges from 0 to 1, as the Brier score does. Subsequently, the RPS lends itself to a decomposition into reliability, resolution and uncertainty components, noting that each component is averaged over the different categories in the same way; these are written to the columns named "RPS_REL", "RPS_RES" and "RPS_UNC" in RPS output :numref:`table_ES_header_info_es_out_RPS`.
 
 CRPS
 ----
@@ -1041,7 +1051,7 @@ Closed form expressions for the CRPS are difficult to define when using data rat
 
 .. math:: \text{crps}_i (N( \mu, \sigma^2),y) = \sigma ( \frac{y - \mu}{\sigma} (2 \Phi (\frac{y - \mu}{\sigma}) -1) + 2 \phi (\frac{y - \mu}{\sigma}) - \frac{1}{\sqrt{\pi}})
 
-In this equation, the y represents the event threshold. The estimated mean and standard deviation of the ensemble forecasts ( :math:`\mu \text{ and } \sigma`) are used as the parameters of the normal distribution. The values of the normal distribution are represented by the probability density function (PDF) denoted by :math:`\phi` and the cumulative distribution function (CDF), denoted in the above equation by :math:`\Phi`.
+In this equation, y represents the observed value. The estimated mean and standard deviation of the ensemble forecasts ( :math:`\mu \text{ and } \sigma`) are used as the parameters of the normal distribution. The values of the normal distribution are represented by the probability density function (PDF) denoted by :math:`\phi` and the cumulative distribution function (CDF), denoted in the above equation by :math:`\Phi`.
 
 The overall CRPS is calculated as the average of the individual measures. In equation form:
 
