@@ -175,7 +175,8 @@ class TmpFileInfo {
 
       void close();
 
-         //  Reopen read-only so MET_PYTHON_EXE can read it (HDF5 locking)
+         //  Reopen read-only after the Python diagnostics, which need it
+         //  closed (HDF5 file locking and shared HDF5 handles)
 
       void reopen_read_only();
 
