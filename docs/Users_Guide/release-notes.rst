@@ -16,6 +16,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
      * Fix slow ASCII2NC, Point-Stat, and Ensemble-Stat processing caused by recompiling regular expressions
        (`#3580 <https://github.com/dtcenter/MET/issues/3580>`_).
+     * Fix the GRIB1 reader so that Pcp-Combine does not match a file missing the requested field
+       (`#3585 <https://github.com/dtcenter/MET/issues/3585>`_).
 
 MET Version 13.0.0-rc1 Release Notes (20261116)
 -----------------------------------------------
