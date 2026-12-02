@@ -19,6 +19,11 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
      * **Fix the regridding from an unstructured grid (UGRID) to use the closest cells**
        (`#3593 <https://github.com/dtcenter/MET/issues/3593>`_).
 
+  .. dropdown:: Repository, build, and test
+
+     * Correct the Appendix C descriptions of the SP_CORR, KT_CORR, ANOM_CORR, RPS, and CRPS statistics, and fix User's Guide lists that rendered as block quotes
+       (`#3498 <https://github.com/dtcenter/MET/issues/3498>`_).
+
 MET Version 13.0.0-rc1 Release Notes (20261116)
 -----------------------------------------------
 

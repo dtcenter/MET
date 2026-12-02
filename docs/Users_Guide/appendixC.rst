@@ -469,6 +469,8 @@ A simpler formulation of the Spearman-rank correlation is based on differences b
 
 This simpler formulation is exact only when there are no tied values. When ties are present, it differs from the Pearson correlation coefficient of the ranks.
 
+When both the forecast and observation fields are precipitation, MET excludes the pairs in which both the forecast and observed values are zero before computing the ranks, for both :math:`\rho_{s}` and Kendall's :math:`\tau` (below). In computing :math:`\rho_{s}`, MET applies the matched pair weights, such as those requested by the **grid_weight_flag** or **point_weight_flag** configuration options. Kendall's :math:`\tau` counts each comparison equally and is not weighted.
+
 Like **r**, the Spearman rank correlation coefficient ranges between -1 and 1; a value of 1 indicates perfect correlation and a value of -1 indicates perfect negative correlation. A value of 0 indicates that the forecasts and observations are not correlated.
 
 Kendall's Tau Statistic ( :math:`\tau`)
@@ -1032,11 +1034,11 @@ Let :math:`\text{J}` be the number of categories, then both the forecast, :math:
 :math:`F_m = \sum_{j=1}^m (f_j)` and :math:`O_m = \sum_{j=1}^m (o_j), m = 1,…,J`.
 
 
-To clarify, :math:`F_1 = f_1` is the first component of :math:`F_m`, :math:`F_2 = f_1+f_2`, etc., and :math:`F_J = 1`. Similarly, if :math:`o_j = 1` and :math:`i < j`, then :math:`O_i = 0` and when :math:`i >= j`, :math:`O_i = 1`, and of course, :math:`O_J = 1`. Since :math:`F_J - O_J = 0`, the J-th term contributes nothing, and the :math:`\text{J}` categories are defined by :math:`\text{J} - 1` thresholds. Finally, the RPS is defined to be:
+To clarify, :math:`F_1 = f_1` is the first component of :math:`F_m`, :math:`F_2 = f_1+f_2`, etc., and :math:`F_J = 1`. Similarly, if :math:`o_j = 1` and :math:`i < j`, then :math:`O_i = 0` and when :math:`i >= j`, :math:`O_i = 1`, and of course, :math:`O_J = 1`. Since :math:`F_J - O_J = 0`, the J-th term contributes nothing. Finally, the RPS is defined to be:
 
 .. math:: \text{RPS} = \frac{1}{J - 1} \sum_{m=1}^{J - 1} (F_m - O_m)^2 = \frac{1}{J - 1} \sum_{m=1}^{J - 1} BS_m,
 
-where :math:`BS_m` is the Brier score for the m-th cumulative category (:ref:`Tödter and Ahrens, 2012 <Tödter-2012>`). MET normalizes the RPS by the number of thresholds, :math:`\text{J} - 1`, so that it ranges from 0 to 1, as the Brier score does. Subsequently, the RPS lends itself to a decomposition into reliability, resolution and uncertainty components, noting that each component is averaged over the different categories in the same way; these are written to the columns named "RPS_REL", "RPS_RES" and "RPS_UNC" in RPS output :numref:`table_ES_header_info_es_out_RPS`.
+where :math:`BS_m` is the Brier score for the m-th cumulative category (:ref:`Tödter and Ahrens, 2012 <Tödter-2012>`). MET normalizes the RPS by :math:`\text{J} - 1`, where :math:`\text{J}` is the number of categories, so that it ranges from 0 to 1, as the Brier score does. When the RPS is computed from the ensemble member values and the forecast probability category thresholds, it also lends itself to a decomposition into reliability, resolution and uncertainty components. Each component is averaged over the categories in the same way, and they are written to the columns named "RPS_REL", "RPS_RES" and "RPS_UNC" in RPS output :numref:`table_ES_header_info_es_out_RPS`. These columns are reported as NA when the RPS is computed from pre-computed binned probabilities (**is_prob** = TRUE, as described in :numref:`ensemble-stat`) and when the Stat-Analysis tool aggregates RPS lines.
 
 CRPS
 ----
