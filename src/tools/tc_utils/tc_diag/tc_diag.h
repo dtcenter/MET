@@ -175,6 +175,10 @@ class TmpFileInfo {
 
       void close();
 
+         //  Reopen read-only so MET_PYTHON_EXE can read it (HDF5 locking)
+
+      void reopen_read_only();
+
       void clear();
 
       void setup_nc_file(const DomainInfo &,
