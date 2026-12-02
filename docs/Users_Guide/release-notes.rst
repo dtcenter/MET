@@ -14,6 +14,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
   .. dropdown:: Bugfixes
 
+     * Fix the GRIB1 reader so that Pcp-Combine does not match a file missing the requested field
+       (`#3585 <https://github.com/dtcenter/MET/issues/3585>`_).
      * **Fix the regridding from an unstructured grid (UGRID) to use the closest cells**
        (`#3593 <https://github.com/dtcenter/MET/issues/3593>`_).
 
