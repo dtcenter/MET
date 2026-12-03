@@ -78,8 +78,8 @@ fi
 export MET_TEST_INPUT=$(dirname $(dirname ${MET_TEST_INPUT}))/${DATA_VERSION}/unit_test
 if [[ ! -d ${MET_TEST_INPUT} ]]; then
   echo "$0: ERROR -> unit test input directory missing: ${MET_TEST_INPUT}" >> ${LOGFILE}
-  echo -e "Nightly Build Log: `hostname`:${LOGFILE}\n\n`tail -10 ${LOGFILE}`" | \
-  mail -s "MET Nightly Build Failed for ${1} in `basename ${RUN_DIR}` (autogen msg)" ${EMAIL_LIST}
+  echo -e "Nightly Build Log: $(hostname):${LOGFILE}\n\n$(tail -10 ${LOGFILE})" | \
+  mail -s "MET Nightly Build Failed for ${1} in $(basename ${RUN_DIR}) (autogen msg)" ${EMAIL_LIST}
   exit 1
 fi
 echo "Using unit test input data: ${MET_TEST_INPUT}" >> ${LOGFILE}
