@@ -75,7 +75,7 @@ if [[ ${1} =~ ^main_(v[0-9]+\.[0-9]+)$ ]]; then
 else
   DATA_VERSION=develop
 fi
-export MET_TEST_INPUT=$(dirname ${MET_TEST_INPUT})/${DATA_VERSION}/unit_test
+export MET_TEST_INPUT=$(dirname $(dirname ${MET_TEST_INPUT}))/${DATA_VERSION}/unit_test
 if [[ ! -d ${MET_TEST_INPUT} ]]; then
   echo "$0: ERROR -> unit test input directory missing: ${MET_TEST_INPUT}" >> ${LOGFILE}
   echo -e "Nightly Build Log: `hostname`:${LOGFILE}\n\n`tail -10 ${LOGFILE}`" | \
