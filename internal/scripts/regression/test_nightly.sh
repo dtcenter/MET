@@ -68,6 +68,22 @@ cd ${RUN_DIR}
 LOGFILE=${RUN_DIR}/test_regression_${TODAY}.log
 >${LOGFILE}
 
+# Use the same input data as GitHub Actions:
+# vX.Y for main_vX.Y and develop otherwise
+if [[ ${1} =~ ^main_(v[0-9]+\.[0-9]+)$ ]]; then
+  DATA_VERSION=${BASH_REMATCH[1]}
+else
+  DATA_VERSION=develop
+fi
+export MET_TEST_INPUT=$(dirname ${MET_TEST_INPUT})/${DATA_VERSION}/unit_test
+if [[ ! -d ${MET_TEST_INPUT} ]]; then
+  echo "$0: ERROR -> unit test input directory missing: ${MET_TEST_INPUT}" >> ${LOGFILE}
+  echo -e "Nightly Build Log: `hostname`:${LOGFILE}\n\n`tail -10 ${LOGFILE}`" | \
+  mail -s "MET Nightly Build Failed for ${1} in `basename ${RUN_DIR}` (autogen msg)" ${EMAIL_LIST}
+  exit 1
+fi
+echo "Using unit test input data: ${MET_TEST_INPUT}" >> ${LOGFILE}
+
 # Check that we have a script to run
 if [[ ! -r ${SCRIPT_DIR}/test_regression.sh ]]; then
   echo "$0: ERROR -> ${SCRIPT_DIR}/test_regression.sh not found" > ${LOGFILE}
