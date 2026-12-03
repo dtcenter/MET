@@ -234,9 +234,7 @@ inline void CommandLine::allow_unrecognized_switches() { AllowUnrecognizedSwitch
 ////////////////////////////////////////////////////////////////////////
 
    //
-   //  Run cmd[0] with cmd[1...] as its arguments, without a shell, and
-   //  wait for it to finish.  Returns the wait status, as system() does,
-   //  or -1 if the command could not be run.
+   //  Run cmd without a shell and return its wait status
    //
 
 extern int spawn_command(const StringArray & cmd);
@@ -245,16 +243,13 @@ extern int spawn_command(const StringArray & cmd);
 ////////////////////////////////////////////////////////////////////////
 
    //
-   //  Whitespace characters that separate the words of a command
+   //  Whitespace that separates command words
    //
 
 static const char command_word_delims [] = " \t\n\r\f\v";
 
    //
-   //  Split text on whitespace and add each word to cmd as a separate
-   //  argument.  spawn_command() runs no shell, so a value such as
-   //  MET_PYTHON_EXE="/usr/bin/env python3" must be split here.
-   //  Returns the number of words added.
+   //  Add the words of text to cmd and return how many
    //
 
 extern int add_command_words(StringArray & cmd, const char * text);
@@ -263,9 +258,7 @@ extern int add_command_words(StringArray & cmd, const char * text);
 ////////////////////////////////////////////////////////////////////////
 
    //
-   //  Add the words of the MET_PYTHON_EXE value to cmd, and exit with
-   //  an error naming the caller if it holds none, which happens when
-   //  the variable is set to an empty or all-whitespace string.
+   //  Add the MET_PYTHON_EXE words to cmd, or exit if there are none
    //
 
 extern void add_python_exe_or_exit(StringArray & cmd, const char * python_exe,
@@ -275,9 +268,7 @@ extern void add_python_exe_or_exit(StringArray & cmd, const char * python_exe,
 ////////////////////////////////////////////////////////////////////////
 
    //
-   //  Log cmd at Debug(4) under the given description, run it with
-   //  spawn_command(), and exit if it fails.  Caller names the calling
-   //  function for the error message.
+   //  Run cmd with spawn_command(), or exit if it fails
    //
 
 extern void spawn_command_or_exit(const StringArray & cmd, const char * description,
