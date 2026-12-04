@@ -239,6 +239,11 @@ void TCStatConfInfo::process_config() {
    // Conf: TCStatJob::EventEqual
    Filter.EventEqual = Conf.lookup_bool(conf_key_event_equal);
 
+   // Conf: TCStatJob::EventEqualLead
+   sa = Conf.lookup_string_array(conf_key_event_equal_lead);
+   for(i=0; i<sa.n(); i++)
+      Filter.EventEqualLead.add(timestring_to_sec(sa[i].c_str()));
+
    // Conf: TCStatJob::OutInitMask
    poly_file = Conf.lookup_string(conf_key_out_init_mask);
    if(poly_file.nonempty()) Filter.set_out_init_mask(poly_file.c_str());
