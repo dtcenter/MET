@@ -42,7 +42,7 @@ export LDFLAGS="${LDFLAGS} -Wl,-rpath,${MET_HDFLIB}:${MET_HDF5}/lib:${MET_GSL}/l
 export LDFLAGS="${LDFLAGS} -L${JASPER}/lib -Wl,-rpath,${MET_ATLAS}/lib -Wl,-rpath,${MET_ECKIT}/lib"
 
 # Variables required to run MET
-export MET_TEST_INPUT=${MET_PROJ_DIR}/MET_test_data/unit_test
+export MET_TEST_INPUT=${MET_PROJ_DIR}/MET_unit_test/develop/unit_test
 export MET_FONT_DIR=${MET_TEST_INPUT}/fonts
 
 # Path to METplus, used for diff tests
