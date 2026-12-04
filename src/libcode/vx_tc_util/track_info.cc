@@ -578,7 +578,12 @@ bool TrackInfo::has(const ATCFTrackLine &l) const {
 bool TrackInfo::has(unixtime valid, int lead, const std::string &line) const {
    bool found = false;
 
-   // No TrackPoint can hold a line valid outside this track's time range
+   // No TrackPoint can hold a line valid outside this track's time range.
+   // This relies on MinValidTime and MaxValidTime spanning the valid
+   // time of every TrackPoint. TrackInfo::add() maintains that, and
+   // derive_lag() in tc_pairs shifts the range along with the points.
+   // Any other caller of set_point(), set_valid_min(), or set_valid_max()
+   // must preserve it.
    if(Point.empty() || valid < MinValidTime || valid > MaxValidTime) {
       return false;
    }
