@@ -34,10 +34,18 @@
     </output>
   </test>
 
+  <!-- MET #2698 empty input files do not stop reading -->
+
   <test name="tc_stat_FILTER_STRINGS">
-    <exec>&MET_BIN;/tc_stat</exec>
+    <exec>mkdir -p &OUTPUT_DIR;/tc_stat; \
+          touch &OUTPUT_DIR;/tc_stat/empty_file.tcst; \
+          echo "" > &OUTPUT_DIR;/tc_stat/blank_line.tcst; \
+          &MET_BIN;/tc_stat</exec>
     <param> \
-      -lookin &OUTPUT_DIR;/tc_pairs/alal2010.tcst \
+      -lookin &OUTPUT_DIR;/tc_stat/empty_file.tcst \
+              &OUTPUT_DIR;/tc_stat/blank_line.tcst \
+              &OUTPUT_DIR;/tc_pairs/alal2010.tcst \
+              &OUTPUT_DIR;/tc_stat/empty_file.tcst \
       -job filter -dump_row &OUTPUT_DIR;/tc_stat/ALAL2010_FILTER_STRINGS.tcst \
       -init_str LEVEL TS,HU -init_str_exc WATCH_WARN HUWARN \
       -column_str LEVEL HU -column_str_exc WATCH_WARN TSWATCH \
@@ -102,27 +110,6 @@
     </param>
     <output>
       <stat>&OUTPUT_DIR;/tc_stat/DIAGNOSTICS_stat.out</stat>
-    </output>
-  </test>
-
-  <!-- MET #2698 empty input files do not stop reading -->
-
-  <test name="tc_stat_FILTER_EMPTY_FILES">
-    <exec>mkdir -p &OUTPUT_DIR;/tc_stat; \
-          touch &OUTPUT_DIR;/tc_stat/empty_file.tcst; \
-          echo "" > &OUTPUT_DIR;/tc_stat/blank_line.tcst; \
-          &MET_BIN;/tc_stat</exec>
-    <param> \
-      -lookin &OUTPUT_DIR;/tc_stat/empty_file.tcst \
-              &OUTPUT_DIR;/tc_pairs/al132020_CONSENSUS.tcst \
-              &OUTPUT_DIR;/tc_stat/blank_line.tcst \
-              &OUTPUT_DIR;/tc_pairs/al022013_interp12_fill.tcst \
-              &OUTPUT_DIR;/tc_stat/empty_file.tcst \
-      -job filter -dump_row &OUTPUT_DIR;/tc_stat/FILTER_EMPTY_FILES.tcst \
-      -v 2
-    </param>
-    <output>
-      <stat>&OUTPUT_DIR;/tc_stat/FILTER_EMPTY_FILES.tcst</stat>
     </output>
   </test>
 
