@@ -49,7 +49,7 @@ latex_elements = {
    'fncychap': '\\usepackage{fncychap}',
    'fontpkg': '\\usepackage{amsmath,amsfonts,amssymb,amsthm,float}',
    'inputenc': '\\usepackage[utf8]{inputenc}',
-   'fontenc': '\\usepackage[LGR,T1]{fontenc}',
+   'fontenc': '\\usepackage[T1]{fontenc}',
                                                      
    'figure_align':'H',
    'pointsize': '11pt',
