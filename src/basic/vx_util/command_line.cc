@@ -1135,6 +1135,12 @@ return true;
 ////////////////////////////////////////////////////////////////////////
 
 
+   //
+   //  Run cmd[0] with cmd[1...] as its arguments, without a shell, and
+   //  wait for it to finish.  Returns the wait status, as system() does,
+   //  or -1 if the command could not be run.
+   //
+
 int spawn_command(const StringArray & cmd)
 
 {
@@ -1205,6 +1211,67 @@ return status;
 
 ////////////////////////////////////////////////////////////////////////
 
+
+   //
+   //  Split text on whitespace and add each word to cmd as a separate
+   //  argument.  spawn_command() runs no shell, so a value such as
+   //  MET_PYTHON_EXE="/usr/bin/env python3" must be split here.
+   //  Returns the number of words added.
+   //
+
+int add_command_words(StringArray & cmd, const char * text)
+
+{
+
+if ( ! text )  return 0;
+
+const StringArray words = ConcatString(text).split(command_word_delims);
+
+for (int j=0; j<words.n(); ++j)  cmd.add(words[j]);
+
+return words.n();
+
+}
+
+
+////////////////////////////////////////////////////////////////////////
+
+
+   //
+   //  Add the words of the MET_PYTHON_EXE value to cmd.  A value that is
+   //  empty or all whitespace holds no words, so exit with an error
+   //  naming the caller rather than try to run the wrapper script
+   //  as if it were the executable.
+   //
+
+void add_python_exe_or_exit(StringArray & cmd, const char * python_exe,
+                            const char * caller)
+
+{
+
+if ( add_command_words(cmd, python_exe) == 0 )  {
+
+   mlog << Error << "\n" << caller
+        << "the MET_PYTHON_EXE environment variable is set but empty! "
+        << "Set it to the path of a Python executable or unset it.\n\n";
+
+   exit ( 1 );
+
+}
+
+return;
+
+}
+
+
+////////////////////////////////////////////////////////////////////////
+
+
+   //
+   //  Log cmd at Debug(4) under the given description, run it with
+   //  spawn_command(), and exit if it fails.  Caller names the calling
+   //  function for the error message.
+   //
 
 void spawn_command_or_exit(const StringArray & cmd, const char * description,
                            const char * caller)
