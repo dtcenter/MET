@@ -1213,15 +1213,23 @@ if ( CurFileNumber < 0 )  open();
 
 int status = CurLDF >> a;
 
-   // Check read status
+   // MET #2698 skip to the next file until a line is read
 
-if ( !status && !CurLDF.ok() )  {
+while ( !status )  {
+
+   // Report a file that ended before its last line
+   if ( CurLDF.ok() )  {
+      mlog << Debug(2) << "Stopped reading file " << CurFileNumber + 1
+           << " of " << Filenames.size() << " at unreadable line "
+           << CurLDF.last_line_number() + 1 << ": "
+           << Filenames[CurFileNumber] << "\n";
+   }
+
+   // Check for the last file
+   if ( CurFileNumber + 1 >= static_cast<int>(Filenames.size()) )  return 0;
 
    // Increment the file index
    CurFileNumber++;
-
-   // Check for the last file
-   if ( CurFileNumber == static_cast<int>(Filenames.size()) )  return 0;
 
    // Open the next file
    CurLDF.close();
@@ -1241,7 +1249,7 @@ if ( !status && !CurLDF.ok() )  {
    // Read the next line
    status = CurLDF >> a;
 
-} // end if
+} // end while
 
 return status;
 
