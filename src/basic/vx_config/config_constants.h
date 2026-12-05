@@ -1389,6 +1389,7 @@ static const char conf_key_landfall[]                 = "landfall";
 static const char conf_key_landfall_beg[]             = "landfall_beg";
 static const char conf_key_landfall_end[]             = "landfall_end";
 static const char conf_key_event_equal[]              = "event_equal";
+static const char conf_key_event_equal_lead[]         = "event_equal_lead";
 static const char conf_key_out_init_mask[]            = "out_init_mask";
 static const char conf_key_out_valid_mask[]           = "out_valid_mask";
 static const char conf_key_filter[]                   = "filter";

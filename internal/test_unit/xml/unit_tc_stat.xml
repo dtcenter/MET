@@ -34,6 +34,20 @@
     </output>
   </test>
 
+  <test name="tc_stat_EVENT_EQUAL_LEAD">
+    <exec>&MET_BIN;/tc_stat</exec>
+    <param> \
+      -lookin &OUTPUT_DIR;/tc_pairs/alal2010.tcst \
+      -config &CONFIG_DIR;/TCStatConfig_EVENT_EQUAL_LEAD \
+      -out &OUTPUT_DIR;/tc_stat/ALAL2010_EVENT_EQUAL_LEAD_stat.out \
+      -v 2
+    </param>
+    <output>
+      <exist>&OUTPUT_DIR;/tc_stat/ALAL2010_EVENT_EQUAL_LEAD_stat.out</exist>
+      <stat>&OUTPUT_DIR;/tc_stat/ALAL2010_EVENT_EQUAL_LEAD.tcst</stat>
+    </output>
+  </test>
+
   <test name="tc_stat_FILTER_STRINGS">
     <exec>&MET_BIN;/tc_stat</exec>
     <param> \
