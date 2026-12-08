@@ -18,7 +18,7 @@ unset SONAR_PULLREQUEST_KEY
 if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
   export SONAR_REFERENCE_BRANCH=${GITHUB_BASE_REF}
   if [[ -z "${PULL_REQUEST_NUMBER}" ]]; then
-    echo "ERROR: ${0} -> \$PULL_REQUEST_NUMBER required for pull_request events!"
+    echo "ERROR: ${0} -> \$PULL_REQUEST_NUMBER required for pull_request events!" >&2
     exit 1
   fi
   export SONAR_PULLREQUEST_KEY=${PULL_REQUEST_NUMBER}
@@ -29,7 +29,7 @@ else
 fi
 
 if [[ -z "${SONAR_TOKEN}" ]]; then
-  echo "ERROR: ${0} -> \$SONAR_TOKEN not defined!"
+  echo "ERROR: ${0} -> \$SONAR_TOKEN not defined!" >&2
   exit 1
 fi
 
