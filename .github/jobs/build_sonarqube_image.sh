@@ -28,6 +28,11 @@ else
   export SONAR_REFERENCE_BRANCH=${SOURCE_BRANCH}
 fi
 
+if [[ -z "${SONAR_TOKEN}" ]]; then
+  echo "ERROR: ${0} -> \$SONAR_TOKEN not defined!"
+  exit 1
+fi
+
 echo SONAR_REFERENCE_BRANCH=${SONAR_REFERENCE_BRANCH}
 echo SONAR_PULLREQUEST_KEY=${SONAR_PULLREQUEST_KEY}
 
@@ -37,7 +42,7 @@ if ! time_command -l "${SONARQUBE_LOGFILE}" docker build -t ${DOCKERHUB_TAG} \
     --build-arg SOURCE_BRANCH \
     --build-arg SONAR_SCANNER_VERSION \
     --build-arg SONAR_HOST_URL \
-    --build-arg SONAR_TOKEN \
+    --secret id=SONAR_TOKEN,env=SONAR_TOKEN \
     --build-arg SONAR_REFERENCE_BRANCH \
     --build-arg SONAR_PULLREQUEST_KEY \
     -f $DOCKERFILE_PATH ${GITHUB_WORKSPACE}; then
