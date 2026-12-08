@@ -53,7 +53,7 @@ RUN if [ "x${SONAR_REFERENCE_BRANCH}" = "x" ]; then \
       echo "Build Argument SONAR_REFERENCE_BRANCH=${SONAR_REFERENCE_BRANCH}"; \
     fi
 
-# Empty for a branch scan, the pull request number for a pull request scan
+# Set only for pull request scans
 ENV SONAR_PULLREQUEST_KEY=${SONAR_PULLREQUEST_KEY}
 
 ENV MET_GIT_NAME=${SOURCE_BRANCH}

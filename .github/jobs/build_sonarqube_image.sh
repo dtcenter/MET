@@ -14,9 +14,13 @@ SONARQUBE_LOGFILE=${GITHUB_WORKSPACE}/sonarqube_build.log
 #   - Manual setting for workflow dispatch
 #   - Source branch for any pushes (e.g. develop)
 #
+unset SONAR_PULLREQUEST_KEY
 if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
   export SONAR_REFERENCE_BRANCH=${GITHUB_BASE_REF}
-  # Setting this switches the scan from branch mode to pull request mode
+  if [[ -z "${PULL_REQUEST_NUMBER}" ]]; then
+    echo "ERROR: ${0} -> \$PULL_REQUEST_NUMBER required for pull_request events!"
+    exit 1
+  fi
   export SONAR_PULLREQUEST_KEY=${PULL_REQUEST_NUMBER}
 elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
   export SONAR_REFERENCE_BRANCH=${WD_REFERENCE_BRANCH}
