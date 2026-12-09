@@ -95,16 +95,8 @@ function run_cmd_no_exit {
   return $ret
 }
 
-# Work around a GNU Fortran 14 and 15 defect that breaks compressed BUFR
-# encoding in NCEPLIBS-bufr (dtcenter/MET#3590, NOAA-EMC/NCEPLIBS-bufr#627).
-# Those compilers reset the hidden length of a deferred-length allocatable
-# character array declared in a module to zero on entry to an external
-# procedure that references it. The catx and cstr arrays therefore have
-# length 0 inside wrcmps and writlc, so the character data in compressed
-# output is lost. GNU Fortran 13 and 16 are not affected. Wrapping each array
-# in a derived type stores its length in the type instead, which avoids the
-# defect and keeps the length configurable through MXLCC.
-# The argument is the top of the NCEPLIBS-bufr source tree.
+# Patch NCEPLIBS-bufr to work around a GNU Fortran 14/15 defect that
+# breaks compressed BUFR encoding (dtcenter/MET#3590).
 function patch_bufrlib_gfortran {
   local fc_major
   if [[ -z "${FC}" ]] || ! ${FC} --version 2>/dev/null | head -1 | grep -q "GNU Fortran"; then
