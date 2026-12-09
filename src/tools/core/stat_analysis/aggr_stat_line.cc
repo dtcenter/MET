@@ -3295,7 +3295,11 @@ void aggr_ss_index(LineDataFiles &f, STATAnalysisJob &job,
 
       n_in++;
 
-      if(cur.job_info.is_keeper(line)) {
+      //
+      // MET #2698 Each term job only narrows the full job, so check
+      // the full job first to skip the term jobs for most lines
+      //
+      if(job.is_keeper(line) && cur.job_info.is_keeper(line)) {
 
          //
          // Build the map key for the current line
