@@ -99,10 +99,10 @@ function run_cmd_no_exit {
 # breaks compressed BUFR encoding (dtcenter/MET#3590).
 function patch_bufrlib_gfortran {
   local fc_major
-  if [[ -z "${FC}" ]] || ! ${FC} --version 2>/dev/null | head -1 | grep -q "GNU Fortran"; then
+  if [[ -z "${FC}" ]] || ! "${FC}" --version 2>/dev/null | head -1 | grep -q "GNU Fortran"; then
     return 0
   fi
-  fc_major=$(${FC} -dumpversion 2>/dev/null | cut -d'.' -f1)
+  fc_major=$("${FC}" -dumpversion 2>/dev/null | cut -d'.' -f1)
   if [[ "${fc_major}" != "14" && "${fc_major}" != "15" ]]; then
     return 0
   fi
@@ -130,7 +130,7 @@ function patch_bufrlib_gfortran {
   local nchk=$(cat ${src}/modules_arrs.F90 ${src}/arallocf.F90 ${src}/compress.F90 ${src}/readwriteval.F90 | \
                grep -c 'cmprs%catx\|cmprx%cstr\|type(catx_t)\|type(cstr_t)')
   if [[ ${nchk} -ne 14 ]]; then
-    echo "ERROR: Patching bufrlib for GNU Fortran ${fc_major} changed ${nchk} lines rather than the 14 expected."
+    echo "ERROR: Patching bufrlib for GNU Fortran ${fc_major} changed ${nchk} lines rather than the 14 expected." >&2
     exit 1
   fi
 }
