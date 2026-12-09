@@ -20,6 +20,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
        (`#3586 <https://github.com/dtcenter/MET/issues/3586>`_).
      * **Fix the regridding from an unstructured grid (UGRID) to use the closest cells**
        (`#3593 <https://github.com/dtcenter/MET/issues/3593>`_).
+     * Fix TC-Stat to read the ``event_equal_lead`` configuration file option
+       (`#3632 <https://github.com/dtcenter/MET/issues/3632>`_).
 
   .. dropdown:: Repository, build, and test
 
