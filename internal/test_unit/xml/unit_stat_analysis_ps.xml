@@ -69,11 +69,18 @@
     </output>
   </test>
 
+  <!-- MET #2698 empty input files do not stop reading -->
+
   <test name="stat_analysis_POINT_STAT_FILTER_OBS_SID">
     <exec>touch &OUTPUT_DIR;/stat_analysis_ps/EmptyConfigFile; \
+          touch &OUTPUT_DIR;/stat_analysis_ps/empty_file.stat; \
+          echo "" > &OUTPUT_DIR;/stat_analysis_ps/blank_line.stat; \
           &MET_BIN;/stat_analysis</exec>
     <param> \
-      -lookin &OUTPUT_DIR;/point_stat/point_stat_GRIB1_NAM_GDAS_120000L_20120409_120000V.stat \
+      -lookin &OUTPUT_DIR;/stat_analysis_ps/empty_file.stat \
+              &OUTPUT_DIR;/stat_analysis_ps/blank_line.stat \
+              &OUTPUT_DIR;/point_stat/point_stat_GRIB1_NAM_GDAS_120000L_20120409_120000V.stat \
+              &OUTPUT_DIR;/stat_analysis_ps/empty_file.stat \
       -config &OUTPUT_DIR;/stat_analysis_ps/EmptyConfigFile \
       -job filter -line_type MPR -fcst_var TMP -fcst_lev Z2 -vx_mask DTC165 \
       -column_str     OBS_SID KDLN,KDHT,KDEN,KDLS,KDMA,KDMN,KDVT,KDEW \
