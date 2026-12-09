@@ -20,6 +20,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
        (`#3586 <https://github.com/dtcenter/MET/issues/3586>`_).
      * **Fix the regridding from an unstructured grid (UGRID) to use the closest cells**
        (`#3593 <https://github.com/dtcenter/MET/issues/3593>`_).
+     * Fix TC-Stat to read the ``event_equal_lead`` configuration file option
+       (`#3632 <https://github.com/dtcenter/MET/issues/3632>`_).
 
   .. dropdown:: Repository, build, and test
 
@@ -636,3 +638,12 @@ MET Version 13.0.0 Upgrade Instructions
 
   * Users of all other grid types are unaffected by the LAEA change, since their grid box areas
     were already computed from the lower-left corner.
+
+  * When the "MET_PYTHON_EXE" environment variable is set, MET now runs that Python executable
+    directly rather than through a shell, as described in :numref:`pyembed-python-exe`. MET splits
+    "MET_PYTHON_EXE" on whitespace and the Python embedding command on spaces, so values such as
+    "/usr/bin/env python3" still work, but it no longer expands "~", environment variables such as
+    "$HOME", or wildcards in either one, and it no longer honors quotes. Users whose
+    "MET_PYTHON_EXE" setting or Python embedding commands relied on the shell for any of these
+    should expand them when setting the value instead, for example "export
+    MET_PYTHON_EXE=$HOME/miniconda3/bin/python3".
