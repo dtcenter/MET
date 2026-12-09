@@ -175,6 +175,11 @@ class TmpFileInfo {
 
       void close();
 
+         //  Reopen read-only after the Python diagnostics, which need it
+         //  closed (HDF5 file locking and shared HDF5 handles)
+
+      void reopen_read_only();
+
       void clear();
 
       void setup_nc_file(const DomainInfo &,

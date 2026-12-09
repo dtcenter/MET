@@ -165,8 +165,9 @@ class TrackInfo {
       bool add_diag_data(const DiagFile &, const StringArray &);
       void add_diag_value(int, double);
       void add_uniq_diag_name(const std::string &);
-      
+
       bool has(const ATCFTrackLine &) const;
+      bool has(unixtime valid, int lead, const std::string &line) const;
 
       bool is_match(const ATCFTrackLine &);
       bool is_match(const TrackInfo &) const;

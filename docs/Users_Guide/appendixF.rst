@@ -59,6 +59,8 @@ If a user attempts to invoke Python embedding with a version of MET that was not
   ERROR  : process_point_obs() -> Support for Python has not been compiled!
   ERROR  : To run Python scripts, recompile with the --enable-python option.
 
+.. _pyembed-python-exe:
+
 Controlling Which Python MET Uses When Running
 ==============================================
 
@@ -71,11 +73,13 @@ If a user's Python script requires packages that are not available in the Python
 
   export MET_PYTHON_EXE=/usr/local/python3/bin/python3
 
+MET runs **MET_PYTHON_EXE** directly rather than through a shell. It splits the value on whitespace, using the first word as the program to run and passing the rest to it as arguments, so a value such as :code:`/usr/bin/env python3` or :code:`python3 -u` works. Because no shell is involved, MET does not expand :code:`~`, environment variables such as :code:`$HOME`, or wildcards in the value, and it does not honor quotes, so a path containing spaces is not supported. Expand these when setting the variable instead, for example :code:`export MET_PYTHON_EXE=$HOME/miniconda3/bin/python3`, where the shell expands :code:`$HOME` before MET sees the value. The same applies to the Python embedding command, meaning the Python script name and its arguments. MET splits that command on spaces and passes each piece to **MET_PYTHON_EXE** as a separate argument, without expanding it.
+
 Setting this environment variable triggers slightly different processing logic in MET than when MET uses the Python installation that was used when compiling MET. When using the Python installation that was used when compiling MET, Python is called directly and data are passed in memory from Python to the MET tools. When the user sets **MET_PYTHON_EXE**, MET does the following:
 
 1. Wrap the user's Python script and arguments with a wrapper script (write_tmp_mpr.py, write_tmp_point.py, or write_tmp_dataplane.py) and specify the name of a temporary file to be written.
 
-2. Use a system call to the **MET_PYTHON_EXE** Python instance to execute these commands and write the resulting data objects to a temporary ASCII or NetCDF file.
+2. Run the **MET_PYTHON_EXE** Python instance, without a shell, to execute these commands and write the resulting data objects to a temporary ASCII or NetCDF file.
 
 3. Use the Python instance that MET was compiled with to run a wrapper script (read_tmp_ascii.py or read_tmp_dataplane.py) to read data from that temporary file.
 
