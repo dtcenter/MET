@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # check=skip=InvalidDefaultArgInFrom
 ARG MET_BASE_REPO=met-base
 ARG MET_BASE_TAG
