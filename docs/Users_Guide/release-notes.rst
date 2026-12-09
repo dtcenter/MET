@@ -9,8 +9,8 @@ When applicable, release notes are followed by the GitHub issue number which des
 enhancement, or new feature (`MET GitHub issues <https://github.com/dtcenter/MET/issues>`_).
 Important issues are listed **in bold** for emphasis.
 
-MET Version 13.0.0 Release Notes (YYYYMMDD)
--------------------------------------------
+MET Version 13.0.0-rc2 Release Notes (20261210)
+-----------------------------------------------
 
   .. dropdown:: Bugfixes
 
@@ -29,6 +29,11 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
      * Correct the Appendix C descriptions of the SP_CORR, KT_CORR, ANOM_CORR, RPS, and CRPS statistics, and fix User's Guide lists that rendered as block quotes
        (`#3498 <https://github.com/dtcenter/MET/issues/3498>`_).
+
+  .. dropdown:: Known issues
+
+     * GRIB2 fields that use CCSDS compression with a binary scale factor of -18, such as some WP-MIP forecasts from the babj and kwbc centers, may be read with incorrect, out-of-range values. The cause is an open issue in the NCEPLIBS-g2c library, `NOAA-EMC/NCEPLIBS-g2c#617 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues/617>`_, which has no fixed release yet
+       (`#3399 <https://github.com/dtcenter/MET/issues/3399>`_).
 
 MET Version 13.0.0-rc1 Release Notes (20261116)
 -----------------------------------------------
