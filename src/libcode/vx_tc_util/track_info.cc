@@ -570,11 +570,27 @@ void TrackInfo::add_uniq_diag_name(const string &diag_name) {
 ////////////////////////////////////////////////////////////////////////
 
 bool TrackInfo::has(const ATCFTrackLine &l) const {
+   return has(l.valid(), l.lead(), l.get_line());
+}
+
+////////////////////////////////////////////////////////////////////////
+
+bool TrackInfo::has(unixtime valid, int lead, const std::string &line) const {
    bool found = false;
+
+   // No TrackPoint can hold a line valid outside this track's time range.
+   // This relies on MinValidTime and MaxValidTime spanning the valid
+   // time of every TrackPoint. TrackInfo::add() maintains that, and
+   // derive_lag() in tc_pairs shifts the range along with the points.
+   // Any other caller of set_point(), set_valid_min(), or set_valid_max()
+   // must preserve it.
+   if(Point.empty() || valid < MinValidTime || valid > MaxValidTime) {
+      return false;
+   }
 
    // Check if the TrackInfo data matches
    for(int i=(int) Point.size()-1; i>=0; i--) {
-      if(Point[i].has(l)) {
+      if(Point[i].has(valid, lead, line)) {
          found = true;
          break;
       }
@@ -865,9 +881,15 @@ bool TrackInfoArray::add(const ATCFTrackLine &l, bool check_dup, bool check_anly
 bool TrackInfoArray::has(const ATCFTrackLine &l) const {
    bool found = false;
 
+   // Parse the valid and lead times and build the line string once
+   // rather than once per TrackPoint
+   const unixtime valid = l.valid();
+   const int lead = l.lead();
+   const std::string line = l.get_line();
+
    // Check if the TrackInfo data matches
    for(int i=(int)Track.size()-1; i>=0; i--) {
-      if(Track[i].has(l)) {
+      if(Track[i].has(valid, lead, line)) {
          found = true;
          break;
       }
