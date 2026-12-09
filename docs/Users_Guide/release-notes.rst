@@ -32,7 +32,7 @@ MET Version 13.0.0-rc2 Release Notes (20261210)
 
   .. dropdown:: Known issues
 
-     * GRIB2 fields that use CCSDS compression with a binary scale factor of -18, such as some WP-MIP forecasts from the babj and kwbc centers, may be read with incorrect, out-of-range values. The cause is an open issue in the NCEPLIBS-g2c library, `NOAA-EMC/NCEPLIBS-g2c#617 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues/617>`_, which has no fixed release yet
+     * GRIB2 fields that use CCSDS (AEC) compression with a binary scale factor of -18, such as some forecasts from the China Meteorological Administration (babj) and NCEP (kwbc), are read with incorrect, out-of-range values. The defect is in NCEPLIBS-g2c version 2.3.0 and earlier, the library MET uses to decode GRIB2 data (`NOAA-EMC/NCEPLIBS-g2c#617 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues/617>`_). Running ``wgrib2 -packing -precision`` on a file shows whether a field uses this packing (``i*2^-18``)
        (`#3399 <https://github.com/dtcenter/MET/issues/3399>`_).
 
 MET Version 13.0.0-rc1 Release Notes (20261116)
