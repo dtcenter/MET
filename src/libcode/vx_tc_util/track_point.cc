@@ -695,7 +695,22 @@ void TrackPoint::set_wind(int n, const QuadInfo &w) {
 ////////////////////////////////////////////////////////////////////////
 
 bool TrackPoint::has(const ATCFTrackLine &l) const {
-   return TrackLines.has(l.get_line());
+   return has(l.valid(), l.lead(), l.get_line());
+}
+
+////////////////////////////////////////////////////////////////////////
+
+bool TrackPoint::has(unixtime valid, int lead, const std::string &line) const {
+
+   // TrackInfo::add() stores a line only in a TrackPoint with the same
+   // valid and lead times, so skip the string search when those differ.
+   // TrackPoint::set() does not enforce this, and derive_lag() in
+   // tc_pairs shifts the valid time of copied points without changing
+   // their stored lines, so this check is only meaningful for points
+   // built by TrackInfo::add(), which is where duplicates are checked.
+   if(ValidTime != valid || LeadTime != lead) return false;
+
+   return TrackLines.has(line);
 }
 
 ////////////////////////////////////////////////////////////////////////

@@ -475,7 +475,7 @@
     <exec>echo "MET_PYTHON_EXE=&MET_PYTHON_EXE;"; \
           &MET_BIN;/ascii2nc</exec>
     <env>
-       <pair><name>MET_PYTHON_EXE</name> <value>&MET_PYTHON_EXE;</value></pair>
+       <pair><name>MET_PYTHON_EXE</name> <value>/usr/bin/env &MET_PYTHON_EXE;</value></pair>
     </env>
     <param> \
       "&MET_BASE;/python/examples/read_ascii_point.py &MET_DATA;/sample_obs/ascii/sample_ascii_obs.txt" \
@@ -493,7 +493,7 @@
           echo "MET_PYTHON_EXE=&MET_PYTHON_EXE;"; \
           &MET_BIN;/plot_data_plane</exec>
     <env>
-       <pair><name>MET_PYTHON_EXE</name> <value>&MET_PYTHON_EXE;</value></pair>
+       <pair><name>MET_PYTHON_EXE</name> <value>/usr/bin/env &MET_PYTHON_EXE;</value></pair>
     </env>
     <param> \
       PYTHON_NUMPY \
@@ -513,7 +513,7 @@
     <exec>echo "MET_PYTHON_EXE=&MET_PYTHON_EXE;"; \
           &MET_BIN;/stat_analysis</exec>
     <env>
-       <pair><name>MET_PYTHON_EXE</name> <value>&MET_PYTHON_EXE;</value></pair>
+       <pair><name>MET_PYTHON_EXE</name> <value>/usr/bin/env &MET_PYTHON_EXE;</value></pair>
     </env>
     <param> \
       -lookin python &MET_BASE;/python/examples/read_ascii_mpr.py &OUTPUT_DIR;/python/point_stat_120000L_20050807_120000V.stat \
@@ -529,7 +529,7 @@
   <test name="python_point2grid_pb2nc_TMP_user_python">
     <exec>&MET_BIN;/point2grid</exec>
     <env>
-      <pair><name>MET_PYTHON_EXE</name> <value>&MET_PYTHON_EXE;</value></pair>
+      <pair><name>MET_PYTHON_EXE</name> <value>/usr/bin/env &MET_PYTHON_EXE;</value></pair>
     </env>
     <param> \
       'PYTHON_NUMPY=&MET_BASE;/python/examples/read_met_point_obs.py &OUTPUT_DIR;/pb2nc/ndas.20120409.t12z.prepbufr.tm00.nc' \

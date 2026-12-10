@@ -388,8 +388,17 @@ if ( ! read_single_text_line(ldf) )  { clear();  return 0; }
    //
    //  parse the line
    //
+   //  MET #3580 Construct the delimiter regex only when the
+   //  delimiter changes, since this is called for every line
+   //
 
-regex del(Delimiter);
+static thread_local string del_str;
+static thread_local regex del;
+
+if ( del_str.empty() || del_str != Delimiter )  {
+   del = regex(Delimiter);
+   del_str = Delimiter;
+}
 
    //
    // Create a regex_token_iterator to split the string
@@ -1213,15 +1222,23 @@ if ( CurFileNumber < 0 )  open();
 
 int status = CurLDF >> a;
 
-   // Check read status
+   // MET #2698 skip to the next file until a line is read
 
-if ( !status && !CurLDF.ok() )  {
+while ( !status )  {
+
+   // Report a file that ended before its last line
+   if ( CurLDF.ok() )  {
+      mlog << Debug(2) << "Stopped reading file " << CurFileNumber + 1
+           << " of " << Filenames.size() << " at unreadable line "
+           << CurLDF.last_line_number() + 1 << ": "
+           << Filenames[CurFileNumber] << "\n";
+   }
+
+   // Check for the last file
+   if ( CurFileNumber + 1 >= static_cast<int>(Filenames.size()) )  return 0;
 
    // Increment the file index
    CurFileNumber++;
-
-   // Check for the last file
-   if ( CurFileNumber == static_cast<int>(Filenames.size()) )  return 0;
 
    // Open the next file
    CurLDF.close();
@@ -1241,7 +1258,7 @@ if ( !status && !CurLDF.ok() )  {
    // Read the next line
    status = CurLDF >> a;
 
-} // end if
+} // end while
 
 return status;
 

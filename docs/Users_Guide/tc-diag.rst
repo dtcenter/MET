@@ -232,9 +232,9 @@ If true, all input fields are read efficiently from each file in a single call. 
 
 These three flag entries are booleans specifying what output data types should be written. At least one of these flags must be set to true.
 
-  - The **nc_cyl_grid_flag** entry controls the writing of a NetCDF file containing the cylindrical coordinate range-azimuth data used to compute the diagnostics. These files are written with a `_cyl_grid_{domain}.nc` suffix, where `{domain}` is the domain name specified in the configuration file. One output file is written for each combination of model track and domain.
-  - The **nc_diag_flag** entry controls the writing of the computed diagnostics to a NetCDF file. These files are written with a `_diag.nc` suffix. One output file is written for each model track processed.
-  - The **cira_diag_flag** entry controls the writing of the computed diagnostics to a formatted ASCII output file. These files are written with a `_diag.dat` suffix. One output file is written for each model track processed.
+- The **nc_cyl_grid_flag** entry controls the writing of a NetCDF file containing the cylindrical coordinate range-azimuth data used to compute the diagnostics. These files are written with a `_cyl_grid_{domain}.nc` suffix, where `{domain}` is the domain name specified in the configuration file. One output file is written for each combination of model track and domain.
+- The **nc_diag_flag** entry controls the writing of the computed diagnostics to a NetCDF file. These files are written with a `_diag.nc` suffix. One output file is written for each model track processed.
+- The **cira_diag_flag** entry controls the writing of the computed diagnostics to a formatted ASCII output file. These files are written with a `_diag.dat` suffix. One output file is written for each model track processed.
 
 .. code-block:: none
 
@@ -253,19 +253,19 @@ When the **cira_diag_flag** configuration entry is set to true, an ASCII CIRA di
 
 These output files contain tabular ASCII data with diagnostic values either extracted directly from the input ATCF track file or computed from the gridded data, after converting it to a storm-centric cylindrical grid. One output file is created for each track from each model source. The output consists of the following sections:
 
-  - Two header lines list the model name, initialization time, storm basin, and integer storm number (of the season).
+- Two header lines list the model name, initialization time, storm basin, and integer storm number (of the season).
 
-  - The **STORM DATA** section contains single diagnostic values either extracted from the ATCF track file or computed from the cylindrical grid for each forecast lead time. This section begins with a line named **TIME** defining the forecast lead time of each track point in hours. The following lines contain the requested storm diagnostics. For example, **MAXWIND** contains the maximum wind speed reported in the ATCF track file and **SST** contains the average sea surface temperature computed in the range/azimuth grid.
+- The **STORM DATA** section contains single diagnostic values either extracted from the ATCF track file or computed from the cylindrical grid for each forecast lead time. This section begins with a line named **TIME** defining the forecast lead time of each track point in hours. The following lines contain the requested storm diagnostics. For example, **MAXWIND** contains the maximum wind speed reported in the ATCF track file and **SST** contains the average sea surface temperature computed in the range/azimuth grid.
 
-  - The **SOUNDING DATA** section contains diagnostics computed separately for each vertical level. The vertical levels are typically the surface (e.g., **SURF**) followed by pressure levels (e.g., **0850**). This section begins with two lines named **NLEV** and **TIME** defining the number of vertical levels and their values and the forecast lead times for which diagnostics were computed, respectively. The level name is appended to each diagnostic name. For example, the **T_0850** contains the average temperature value within the range/azimuth grid at the 850 mb pressure level.
+- The **SOUNDING DATA** section contains diagnostics computed separately for each vertical level. The vertical levels are typically the surface (e.g., **SURF**) followed by pressure levels (e.g., **0850**). This section begins with two lines named **NLEV** and **TIME** defining the number of vertical levels and their values and the forecast lead times for which diagnostics were computed, respectively. The level name is appended to each diagnostic name. For example, the **T_0850** contains the average temperature value within the range/azimuth grid at the 850 mb pressure level.
 
-  - Each diagnostic output line contains:
+- Each diagnostic output line contains:
 
-    - Diagnostic name (with or without the level) e.g., **SHR_MAG** for magnitude of wind shear
+  - Diagnostic name (with or without the level) e.g., **SHR_MAG** for magnitude of wind shear
 
-    - Units string enclosed in parentheses e.g., **(KT)** for knots
+  - Units string enclosed in parentheses e.g., **(KT)** for knots
 
-    - The diagnostic values computed for each lead time e.g., **13 10 14 ...**
+  - The diagnostic values computed for each lead time e.g., **13 10 14 ...**
 
 **NetCDF Diagnostics Output**
 

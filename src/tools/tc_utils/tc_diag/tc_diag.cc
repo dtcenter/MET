@@ -1077,6 +1077,9 @@ void process_fields(const TrackInfoArray &tracks,
    // Loop over the current set of temp files
    for(i=0; i<tmp_key_sa.n(); i++) {
 
+      // Done writing, so close it for the diagnostics to read
+      tmp_file_map[tmp_key_sa[i]].close();
+
       // Run the python diagnostic scripts
       for(j=0; j<di.diag_script.n(); j++) {
 
@@ -1084,6 +1087,10 @@ void process_fields(const TrackInfoArray &tracks,
             tmp_file_map[tmp_key_sa[i]]);
 
       } // end for j
+
+      // Reopen read-only for the output step
+      tmp_file_map[tmp_key_sa[i]].reopen_read_only();
+
    } // end for i
 
    return;
@@ -2115,13 +2122,34 @@ void TmpFileInfo::open(const TrackInfo *t_ptr,
 
 void TmpFileInfo::close() {
 
-   // Write NetCDF temp file
+   // Close NetCDF temp file
    if(tmp_out.get()) {
 
-      mlog << Debug(3) << "Writing temp file: "
+      mlog << Debug(3) << "Closing temp file: "
            << tmp_file << "\n";
 
       tmp_out.reset();
+   }
+
+   return;
+}
+
+////////////////////////////////////////////////////////////////////////
+
+void TmpFileInfo::reopen_read_only() {
+
+   if(tmp_out.get()) return;
+
+   mlog << Debug(4) << "Reopening temp file read-only: "
+        << tmp_file << "\n";
+
+   tmp_out = open_ncfile(tmp_file.c_str());
+
+   if(IS_INVALID_NC_P(tmp_out.get())) {
+      mlog << Error << "\nTmpFileInfo::reopen_read_only() -> "
+           << "trouble reopening temp NetCDF file "
+           << tmp_file << "\n\n";
+      exit(1);
    }
 
    return;
