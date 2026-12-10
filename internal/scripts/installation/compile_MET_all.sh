@@ -978,7 +978,6 @@ export CFLAGS
 export CXXFLAGS
 
 export LIBS="${LIBS} -lhdf5_hl -lhdf5 -lz"
-export MET_FONT_DIR=${TEST_BASE}/fonts
 
 echo "MET Configuration settings..."
 printenv | egrep "^MET_" | sed -r 's/^/export /g'
