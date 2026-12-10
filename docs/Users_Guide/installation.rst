@@ -282,11 +282,16 @@ Environment Variable Descriptions
   This information may be obtained by running
   :code:`python3-config --ldflags --embed`; however,
   this command can, on certain systems, provide too much information.
-  For each -L directory in MET_PYTHON_LD, other than the system
-  library directories /lib, /lib64, /usr/lib, and /usr/lib64,
-  **configure** also adds a matching -Wl,-rpath option to LDFLAGS.
-  The MET executables therefore find the Python library at runtime
-  without LD_LIBRARY_PATH being set.
+  **configure** does not add an rpath for the Python library, or
+  for any other library. If the directory containing the shared
+  Python library is not one the dynamic loader searches by default,
+  add a matching -Wl,-rpath option to LDFLAGS before running
+  **configure**
+  (e.g., export LDFLAGS="${LDFLAGS} -Wl,-rpath,/usr/local/python3/lib").
+  Otherwise, LD_LIBRARY_PATH must be set at runtime for the MET
+  executables to find it. The compile_MET_all.sh script adds this
+  option automatically for the MET_PYTHON_LIB directory, which
+  defaults to $MET_PYTHON/lib.
 
 .. dropdown:: OPTIONAL
 
