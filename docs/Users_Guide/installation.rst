@@ -51,7 +51,12 @@ The following libraries are conditionally required, depending on the intended
 verification use and compiler language:
 
 * `GRIB2C <https://github.com/NOAA-EMC/NCEPLIBS-g2c>`_
-  Library (with dependencies Z, PNG, AEC, JASPER), if compiling GRIB2 support
+  Library (with dependencies Z, PNG, AEC, JASPER), if compiling GRIB2 support.
+  NCEPLIBS-g2c versions through 2.3.0 decode GRIB2 fields with CCSDS
+  compression at 17 to 24 bits per value incorrectly
+  (`NCEPLIBS-g2c#617 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues/617>`_).
+  The compile_MET_all.sh script patches the library to correct this, but a
+  separately installed GRIB2C library is not patched.
 * `Python <https://docs.python.org/3/>`_ Libraries,
   if compiling support for Python embedding
 * `ecKit <https://github.com/ecmwf/eckit>`_
