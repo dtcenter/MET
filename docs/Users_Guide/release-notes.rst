@@ -14,6 +14,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
   .. dropdown:: Bugfixes
 
+     * Fix configure to add the Python library directory to the rpath of tools built with Python embedding
+       (`#3301 <https://github.com/dtcenter/MET/issues/3301>`_).
      * Fix slow ASCII2NC, Point-Stat, and Ensemble-Stat processing caused by recompiling regular expressions
        (`#3580 <https://github.com/dtcenter/MET/issues/3580>`_).
      * Fix the GRIB1 reader so that Pcp-Combine does not match a file missing the requested field
