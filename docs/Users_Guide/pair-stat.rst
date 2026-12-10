@@ -148,19 +148,19 @@ have the same non-zero length. The formatting of **fcst.pairs** is the same as
 **fcst.field**, described in :numref:`config_options-fcst`. The **name** and **level**
 entries in each array entry vary based on the input file format:
 
-  - For the **mpr** and **python** formats, set **name** and **level** based on the
-    desired values of the input :ref:`MET MPR Line Type<table_PS_format_info_MPR>`.
-    Set **fcst.pairs.name** and **obs.pairs.name** to the desired values of the
-    **FCST_VAR** and **OBS_VAR** columns, respectively. Set **fcst.pairs.level** and
-    **obs.pairs.level** to one or more desired values of the **FCST_LEV**
-    and **OBS_LEV** columns, respectively. Only MPR lines whose variable names match those
-    requested and whose level strings appear in the list of requested level strings will
-    be used for that verification task.
+- For the **mpr** and **python** formats, set **name** and **level** based on the
+  desired values of the input :ref:`MET MPR Line Type<table_PS_format_info_MPR>`.
+  Set **fcst.pairs.name** and **obs.pairs.name** to the desired values of the
+  **FCST_VAR** and **OBS_VAR** columns, respectively. Set **fcst.pairs.level** and
+  **obs.pairs.level** to one or more desired values of the **FCST_LEV**
+  and **OBS_LEV** columns, respectively. Only MPR lines whose variable names match those
+  requested and whose level strings appear in the list of requested level strings will
+  be used for that verification task.
 
-  - For the **ioda** format, the **name** entry specifies the input IODA NetCDF
-    variable to be read. The **level** entry does not apply. IODA files contain multiple
-    variables indexed by a point location dimension. Data read from the **fcst.pairs.name**
-    and **obs.pairs.name** variables define the matched pairs for that verification task.
+- For the **ioda** format, the **name** entry specifies the input IODA NetCDF
+  variable to be read. The **level** entry does not apply. IODA files contain multiple
+  variables indexed by a point location dimension. Data read from the **fcst.pairs.name**
+  and **obs.pairs.name** variables define the matched pairs for that verification task.
 
 .. note::
 

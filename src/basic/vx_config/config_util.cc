@@ -1827,7 +1827,8 @@ void InterpInfo::validate() {
 // the width * width closest faces. The distance-weighted mean and the
 // bilinear interpolation are not supported for smoothing since each
 // face is its own closest face, and the best match since there is no
-// observation value.
+// observation value. Regridding also supports the area-weighted mean,
+// but not the best match.
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -1840,9 +1841,15 @@ void InterpInfo::validate_ugrid(UGridInterpUse use, const char *caller) const {
    static const vector smoothing_methods = {
       InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
       InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::AW_Mean };
+   static const vector regrid_methods = {
+      InterpMthd::Nearest, InterpMthd::Min,     InterpMthd::Max,
+      InterpMthd::Median,  InterpMthd::UW_Mean, InterpMthd::DW_Mean,
+      InterpMthd::Bilin,   InterpMthd::AW_Mean };
 
-   const auto &supported =
-      (use == UGridInterpUse::Smoothing ? smoothing_methods : point_methods);
+   const auto *selected = &point_methods;
+   if(use == UGridInterpUse::Smoothing)   selected = &smoothing_methods;
+   else if(use == UGridInterpUse::Regrid) selected = &regrid_methods;
+   const auto &supported = *selected;
 
    for(int i=0; i<n_interp; i++) {
 
@@ -1856,8 +1863,10 @@ void InterpInfo::validate_ugrid(UGridInterpUse use, const char *caller) const {
       }
 
       mlog << Error << "\n" << caller
-           << "the \"" << method[i] << "\" interpolation method is not "
-           << "supported for the unstructured grid. Choose from "
+           << "the \"" << method[i] << "\" "
+           << (use == UGridInterpUse::Regrid ? "regridding method is not supported from"
+                                             : "interpolation method is not supported for")
+           << " the unstructured grid. Choose from "
            << choices << ".\n\n";
       exit(1);
    }

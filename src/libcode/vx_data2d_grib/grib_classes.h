@@ -63,6 +63,13 @@ static const int read_overflow_error            =  12;
 static const int bad_fcst_unit_val_error        =  13;
 static const size_t grib_search_bytes           = 100;
 
+   //
+   //  GRIB1 stores all ones for a grid dimension that does not apply,
+   //  such as the row length of a thinned or reduced grid.
+   //
+
+static const int grib1_not_applicable_dim       = 65535;
+
 
 ////////////////////////////////////////////////////////////////////////
 

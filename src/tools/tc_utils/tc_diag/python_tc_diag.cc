@@ -113,7 +113,7 @@ static bool met_python_tc_diag(const ConcatString &diag_script,
    }
 
    // Set the arguments
-   StringArray sa = diag_script.split(" ");
+   StringArray sa = diag_script.split(command_word_delims);
    ConcatString script_name(sa[0]);
    sa.insert(0, script_name.c_str()); // Kludge with PyConfig_SetArgv
    sa.add(tmp_info.tmp_file);
@@ -180,10 +180,10 @@ static bool user_python_tc_diag(const ConcatString &diag_script,
 
    // Construct the command
    StringArray command;
-   command.add(user_ppath);                     // user's path to python
+   add_python_exe_or_exit(command, user_ppath, method_name);
    command.add(replace_path(write_tmp_diag));   // write_tmp_diag.py
    command.add(tmp_file_name);                  // temporary output filename
-   command.add(diag_script);                    // python diagnostics script
+   add_command_words(command, diag_script.c_str()); // python diagnostics script and its arguments
    command.add(tmp_info.tmp_file);              // cylindrical coordinates tmp nc filename
 
    spawn_command_or_exit(command, "Writing temporary Python diagnostics file",

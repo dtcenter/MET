@@ -205,13 +205,13 @@ and *scripts/config*.
 When you pass a configuration file to a MET tool, the tool actually parses up
 to four different configuration files in the following order:
 
-  1. Reads *share/met/config/ConfigConstants* to define constants.
+1. Reads *share/met/config/ConfigConstants* to define constants.
 
-  2. If the tool produces PostScript output, it reads *share/met/config/ConfigMapData* to define the map data to be plotted.
+2. If the tool produces PostScript output, it reads *share/met/config/ConfigMapData* to define the map data to be plotted.
 
-  3. Reads the default configuration file for the tool from *share/met/config*.
+3. Reads the default configuration file for the tool from *share/met/config*.
 
-  4. Reads the user-specified configuration file from the command line.
+4. Reads the user-specified configuration file from the command line.
 
 Many of the entries from step (3) are overwritten by the user-specified entries
 from step (4). Therefore, the configuration file you pass in on the command
@@ -734,19 +734,19 @@ together as a group.
 
 Beyond defining groups of message types, the following entries have special meaning:
 
-  * The "SURFACE" entry defines message types for which surface verification
-    logic should be applied.
+* The "SURFACE" entry defines message types for which surface verification
+  logic should be applied.
 
-  * The "LANDSF" and "WATERSF" entries differentiate between point observations
-    over land and water, as described in "land_mask" below.
+* The "LANDSF" and "WATERSF" entries differentiate between point observations
+  over land and water, as described in "land_mask" below.
 
-  * The "LAPSERT" entry defines the message types for which surface temperature
-    lapse rate correction logic should be applied, as described in
-    "lapse_rate_correction" below.
+* The "LAPSERT" entry defines the message types for which surface temperature
+  lapse rate correction logic should be applied, as described in
+  "lapse_rate_correction" below.
 
-  * The "MSLAGL" entry defines the message types for which MSL/AGL height
-    conversion logic should be applied, as described in "msl_agl_conversion"
-    below.
+* The "MSLAGL" entry defines the message types for which MSL/AGL height
+  conversion logic should be applied, as described in "msl_agl_conversion"
+  below.
 
 If not defined, the default values listed below are used.
 
@@ -868,18 +868,18 @@ The "to_grid" entry may be set to NONE, FCST, OBS, a named grid, the path
 to a gridded data file defining the grid, or an explicit grid specification
 string.
 
-  * to_grid = NONE;   To disable regridding.
+* to_grid = NONE;   To disable regridding.
 
-  * to_grid = FCST;   To regrid observations to the forecast grid.
+* to_grid = FCST;   To regrid observations to the forecast grid.
 
-  * to_grid = OBS;    To regrid forecasts to the observation grid.
+* to_grid = OBS;    To regrid forecasts to the observation grid.
 
-  * to_grid = "G218"; To regrid both to a named grid.
+* to_grid = "G218"; To regrid both to a named grid.
 
-  * to_grid = "path"; To regrid both to a grid defined by a file.
+* to_grid = "path"; To regrid both to a grid defined by a file.
 
-  * to_grid = "spec"; To define a grid specification string, as
-    described in :ref:`appendixB`.
+* to_grid = "spec"; To define a grid specification string, as
+  described in :ref:`appendixB`.
 
 vld_thresh
 ^^^^^^^^^^
@@ -895,90 +895,96 @@ method
 
 The "method" entry defines the regridding method to be used.
 
-  * Valid regridding methods:
+* Valid regridding methods:
 
-    * MIN          for the minimum value
+  * MIN          for the minimum value
 
-    * MAX          for the maximum value
+  * MAX          for the maximum value
 
-    * MEDIAN       for the median value
+  * MEDIAN       for the median value
 
-    * UW_MEAN      for the unweighted average value
+  * UW_MEAN      for the unweighted average value
 
-    * DW_MEAN      for the distance-weighted average value (weight =
-      distance^-2)
+  * DW_MEAN      for the distance-weighted average value (weight =
+    distance^-2)
 
-    * AW_MEAN      for an area-weighted mean when regridding from
-      high to low resolution grids (width = 1), weighting each input
-      point by the area of the grid box whose lower-left corner is that
-      point. Input points lying exactly on the boundary between output
-      grid boxes are all assigned to the same side, which can shift
-      the result by a fraction of a grid box when the input and output
-      grids are aligned (e.g. 0.25 to 1.0 degree lat/lon). Prior to
-      version 13.0.0, input points within half a grid box of the western
-      edge of regional lat/lon grids, or of the first column of global
-      ones, were discarded.
+  * AW_MEAN      for an area-weighted mean when regridding from
+    high to low resolution grids (width = 1), weighting each input
+    point by the area of the grid box whose lower-left corner is that
+    point. Input points lying exactly on the boundary between output
+    grid boxes are all assigned to the same side, which can shift
+    the result by a fraction of a grid box when the input and output
+    grids are aligned (e.g. 0.25 to 1.0 degree lat/lon). Prior to
+    version 13.0.0, input points within half a grid box of the western
+    edge of regional lat/lon grids, or of the first column of global
+    ones, were discarded.
 
-    * AW_MEAN_CNTR for an area-weighted mean when regridding from
-      high to low resolution grids (width = 1), weighting each input
-      point by the area of the grid box centered on that point. When an
-      input grid box overlaps multiple output grid boxes, its weight is
-      divided among them in proportion to the overlap. This option is
-      recommended over AW_MEAN.
+  * AW_MEAN_CNTR for an area-weighted mean when regridding from
+    high to low resolution grids (width = 1), weighting each input
+    point by the area of the grid box centered on that point. When an
+    input grid box overlaps multiple output grid boxes, its weight is
+    divided among them in proportion to the overlap. This option is
+    recommended over AW_MEAN.
 
-      * The number of output grid boxes over which the weight is divided
-        is determined by the extent of each input grid box and is not
-        subject to a fixed limit.
+    * The number of output grid boxes over which the weight is divided
+      is determined by the extent of each input grid box and is not
+      subject to a fixed limit.
 
-      * Input grid boxes which straddle the edge of a regional output grid,
-        or the longitude seam of a global one, are divided by their overlap
-        like any other, for lat/lon, rotated lat/lon, and Mercator output
-        grids.
+    * Input grid boxes which straddle the edge of a regional output grid,
+      or the longitude seam of a global one, are divided by their overlap
+      like any other, for lat/lon, rotated lat/lon, and Mercator output
+      grids.
 
-      * Prior to version 13.0.0, the AW_MEAN option computed centered grid
-        box areas for Lambert Azimuthal Equal Area grids, unlike all other
-        grid projections. Use AW_MEAN_CNTR to most closely reproduce that
-        behavior, noting that it also divides each input grid box weight by
-        the overlap and so will not match exactly.
+    * Prior to version 13.0.0, the AW_MEAN option computed centered grid
+      box areas for Lambert Azimuthal Equal Area grids, unlike all other
+      grid projections. Use AW_MEAN_CNTR to most closely reproduce that
+      behavior, noting that it also divides each input grid box weight by
+      the overlap and so will not match exactly.
 
-      * AW_MEAN_CNTR is not supported to regrid from an unstructured grid
-        (UGRID). Use AW_MEAN, which requires the cell area ("area_face").
-        See :ref:`ugrid_limitations`.
+    * AW_MEAN_CNTR is not supported to regrid from an unstructured grid
+      (UGRID). Use AW_MEAN, which requires the cell area ("area_face").
+      See :ref:`ugrid_limitations`.
 
-    * LS_FIT       for a least-squares fit
+  * LS_FIT       for a least-squares fit
 
-    * BILIN        for bilinear interpolation (width = 2)
+  * BILIN        for bilinear interpolation (width = 2)
 
-    * NEAREST      for the nearest grid point (width = 1)
+  * NEAREST      for the nearest grid point (width = 1)
 
-    * BUDGET       for the mass-conserving budget interpolation
+  * BUDGET       for the mass-conserving budget interpolation
 
-      * The budget interpolation method is often used for precipitation
-        in order to roughly conserve global averages. However it is
-        computationally intensive and relatively slow. To compute the
-        interpolated value for each point of the target grid, a higher
-        resolution 5x5 mesh with 0.2 grid box spacing is centered on
-        the point and bilinear interpolation is performed for each
-        of those 25 lat/lon locations. The budget interpolation value
-        is computed as the average of those 25 bilinear interpolation
-        values, assuming enough valid data is present to meet the
-        "vld_thresh" threshold.
+    * The budget interpolation method is often used for precipitation
+      in order to roughly conserve global averages. However it is
+      computationally intensive and relatively slow. To compute the
+      interpolated value for each point of the target grid, a higher
+      resolution 5x5 mesh with 0.2 grid box spacing is centered on
+      the point and bilinear interpolation is performed for each
+      of those 25 lat/lon locations. The budget interpolation value
+      is computed as the average of those 25 bilinear interpolation
+      values, assuming enough valid data is present to meet the
+      "vld_thresh" threshold.
 
-    * FORCE        to compare gridded data directly with no interpolation
-      as long as the grid x and y dimensions match.
+  * FORCE        to compare gridded data directly with no interpolation
+    as long as the grid x and y dimensions match.
 
-    * UPPER_LEFT   for the upper left grid point (width = 1)
+  * UPPER_LEFT   for the upper left grid point (width = 1)
 
-    * UPPER_RIGHT  for the upper right grid point (width = 1)
+  * UPPER_RIGHT  for the upper right grid point (width = 1)
 
-    * LOWER_RIGHT  for the lower right grid point (width = 1)
+  * LOWER_RIGHT  for the lower right grid point (width = 1)
 
-    * LOWER_LEFT   for the lower left grid point (width = 1)
+  * LOWER_LEFT   for the lower left grid point (width = 1)
 
-    * MAXGAUSS     to compute the maximum value in the neighborhood
-      and apply a Gaussian smoother to the result
+  * MAXGAUSS     to compute the maximum value in the neighborhood
+    and apply a Gaussian smoother to the result
 
-    The BEST, GEOG_MATCH, and HIRA options are not valid for regridding.
+  The BEST, GEOG_MATCH, and HIRA options are not valid for regridding.
+
+  When regridding from an unstructured grid (UGRID), each output point
+  is computed from the N closest cells, where N is the number of points
+  defined by the width and shape (4 for BILIN). Only the NEAREST, MIN,
+  MAX, MEDIAN, UW_MEAN, DW_MEAN, BILIN, and AW_MEAN methods are
+  supported. See :ref:`ugrid_regridding`.
 
 width
 ^^^^^
@@ -1355,196 +1361,196 @@ File-format Specific Settings for the "field" Entry
 GRIB1 and GRIB2
 """""""""""""""
 
-  * For custom GRIB tables, see note about MET_GRIB_TABLES.
+* For custom GRIB tables, see note about MET_GRIB_TABLES.
 
-  * The "name" entry specifies a GRIB code number or abbreviation.
+* The "name" entry specifies a GRIB code number or abbreviation.
 
-    * `GRIB1 Product Definition Section <https://www.nco.ncep.noaa.gov/pmb/docs/on388/table2.html>`_
+  * `GRIB1 Product Definition Section <https://www.nco.ncep.noaa.gov/pmb/docs/on388/table2.html>`_
 
-    * `GRIB2 Product Definition Section <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/>`_
+  * `GRIB2 Product Definition Section <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/>`_
 
-  * The "level" entry specifies a level type and value:
+* The "level" entry specifies a level type and value:
 
-    * ANNN for accumulation interval NNN
+  * ANNN for accumulation interval NNN
 
-    * ZNNN for vertical level NNN
+  * ZNNN for vertical level NNN
 
-    * ZNNN-NNN for a range of vertical levels
+  * ZNNN-NNN for a range of vertical levels
 
-    * PNNN for pressure level NNN in hPa
+  * PNNN for pressure level NNN in hPa
 
-    * PNNN-NNN for a range of pressure levels in hPa
+  * PNNN-NNN for a range of pressure levels in hPa
 
-    * LNNN for a generic level type
+  * LNNN for a generic level type
 
-    * RNNN for a specific GRIB record number
+  * RNNN for a specific GRIB record number
 
-  * The "GRIB_lvl_typ" entry is an integer specifying the level type.
+* The "GRIB_lvl_typ" entry is an integer specifying the level type.
 
-  * The "GRIB_lvl_val1" and "GRIB_lvl_val2" entries are floats specifying
-    the first and second level values.
+* The "GRIB_lvl_val1" and "GRIB_lvl_val2" entries are floats specifying
+  the first and second level values.
 
-  * The "GRIB_ens" entry is a string specifying NCEP's usage of the
-    extended PDS for ensembles. Set to "hi_res_ctl", "low_res_ctl",
-    "+n", or "-n", for the n-th ensemble member.
+* The "GRIB_ens" entry is a string specifying NCEP's usage of the
+  extended PDS for ensembles. Set to "hi_res_ctl", "low_res_ctl",
+  "+n", or "-n", for the n-th ensemble member.
 
-  * The GRIB1_ptv entry is an integer specifying the GRIB1 parameter
-    table version number.
+* The GRIB1_ptv entry is an integer specifying the GRIB1 parameter
+  table version number.
 
-  * The GRIB1_code entry is an integer specifying the GRIB1 code (wgrib
-    kpds5 value).
+* The GRIB1_code entry is an integer specifying the GRIB1 code (wgrib
+  kpds5 value).
 
-  * The GRIB1_center is an integer specifying the originating center.
+* The GRIB1_center is an integer specifying the originating center.
 
-  * The GRIB1_subcenter is an integer specifying the originating
-    subcenter.
+* The GRIB1_subcenter is an integer specifying the originating
+  subcenter.
 
-  * The GRIB1_tri is an integer specifying the time range indicator.
+* The GRIB1_tri is an integer specifying the time range indicator.
 
-  * The GRIB2_mtab is an integer specifying the master table number.
+* The GRIB2_mtab is an integer specifying the master table number.
 
-  * The GRIB2_ltab is an integer specifying the local table number.
+* The GRIB2_ltab is an integer specifying the local table number.
 
-  * The GRIB2_disc is an integer specifying the GRIB2 discipline code.
+* The GRIB2_disc is an integer specifying the GRIB2 discipline code.
 
-  * The GRIB2_parm_cat is an integer specifying the parameter category
-    code.
+* The GRIB2_parm_cat is an integer specifying the parameter category
+  code.
 
-  * The GRIB2_parm is an integer specifying the parameter code.
+* The GRIB2_parm is an integer specifying the parameter code.
 
-  * The GRIB2_pdt is an integer specifying the product definition
-    template (Table 4.0).
+* The GRIB2_pdt is an integer specifying the product definition
+  template (Table 4.0).
 
-  * The GRIB2_process is an integer specifying the generating process
-    (Table 4.3).
+* The GRIB2_process is an integer specifying the generating process
+  (Table 4.3).
 
-  * The GRIB2_cntr is an integer specifying the originating center.
+* The GRIB2_cntr is an integer specifying the originating center.
 
-  * The GRIB2_ens_type is an integer specifying the ensemble type
-    (Table 4.6).
+* The GRIB2_ens_type is an integer specifying the ensemble type
+  (Table 4.6).
 
-  * The GRIB2_der_type is an integer specifying the derived product
-    type (Table 4.7).
+* The GRIB2_der_type is an integer specifying the derived product
+  type (Table 4.7).
 
-  * The GRIB2_stat_type is an integer specifying the statistical
-    processing type (Table 4.10).
+* The GRIB2_stat_type is an integer specifying the statistical
+  processing type (Table 4.10).
 
-  * The GRIB2_perc_val is an integer specifying the requested percentile
-    value (0 to 100) to be used. This applies only to GRIB2 product
-    definition templates 4.6 and 4.10.
+* The GRIB2_perc_val is an integer specifying the requested percentile
+  value (0 to 100) to be used. This applies only to GRIB2 product
+  definition templates 4.6 and 4.10.
 
-  * The GRIB2_aerosol_type is an integer specifying the aerosol type
-    (Table 4.233). This applies only to GRIB2 product definition templates
-    4.46 and 4.48.
+* The GRIB2_aerosol_type is an integer specifying the aerosol type
+  (Table 4.233). This applies only to GRIB2 product definition templates
+  4.46 and 4.48.
 
-  * The GRIB2_aerosol_interval_type is an integer specifying the aerosol
-    size interval (Table 4.91). This applies only to GRIB2 product definition
-    templates 4.46 and 4.48.
+* The GRIB2_aerosol_interval_type is an integer specifying the aerosol
+  size interval (Table 4.91). This applies only to GRIB2 product definition
+  templates 4.46 and 4.48.
 
-  * The GRIB2_aerosol_size_lower and "GRIB2_aerosol_size_upper" are doubles
-    specifying the endpoints of the aerosol size interval. These apply only
-    to GRIB2 product definition templates 4.46 and 4.48.
+* The GRIB2_aerosol_size_lower and "GRIB2_aerosol_size_upper" are doubles
+  specifying the endpoints of the aerosol size interval. These apply only
+  to GRIB2 product definition templates 4.46 and 4.48.
 
-  * The GRIB2_ipdtmpl_index and GRIB2_ipdtmpl_val entries are arrays
-    of integers which specify the product description template values to
-    be used. The indices are 0-based. For example, use the following to
-    request a GRIB2 record whose 9-th and 27-th product description
-    template values are 1 and 2, respectively:
+* The GRIB2_ipdtmpl_index and GRIB2_ipdtmpl_val entries are arrays
+  of integers which specify the product description template values to
+  be used. The indices are 0-based. For example, use the following to
+  request a GRIB2 record whose 9-th and 27-th product description
+  template values are 1 and 2, respectively:
 
-    GRIB2_ipdtmpl_index=[8, 26]; GRIB2_ipdtmpl_val=[1, 2];
+  GRIB2_ipdtmpl_index=[8, 26]; GRIB2_ipdtmpl_val=[1, 2];
 
 NetCDF
 """"""
 
 From MET tools, CF-compliant, p_interp, and wrf_interp:
 
-  * The "name" entry specifies the NetCDF variable name.
+* The "name" entry specifies the NetCDF variable name.
 
-  * The "level" entry specifies the dimensions to be used:
+* The "level" entry specifies the dimensions to be used:
 
-    * (i,...,j,*,*) for a single field, where i,...,j specifies fixed
-      dimension values and *,* specifies the two dimensions for the
-      gridded field. @ specifies the vertical level value or time value
-      instead of offset, (i,...,@NNN,*,*). For example:
+  * (i,...,j,*,*) for a single field, where i,...,j specifies fixed
+    dimension values and *,* specifies the two dimensions for the
+    gridded field. @ specifies the vertical level value or time value
+    instead of offset, (i,...,@NNN,*,*). For example:
 
-    .. code-block:: none
+  .. code-block:: none
 
-      field = [
-           {
-             name       = "QVAPOR";
-             level      = "(0,5,*,*)";
-           },
-           {
-             name       = "TMP_P850_ENS_MEAN";
-             level      = [ "(*,*)" ];
-           }
-         ];
+    field = [
+         {
+           name       = "QVAPOR";
+           level      = "(0,5,*,*)";
+         },
+         {
+           name       = "TMP_P850_ENS_MEAN";
+           level      = [ "(*,*)" ];
+         }
+       ];
 
-      field = [
-           {
-             name       = "QVAPOR";
-             level      = "(@20220601_1200,@850,*,*)";
-           },
-           {
-             name       = "TMP_P850_ENS_MEAN";
-             level      = [ "(*,*)" ];
-           }
-         ];
+    field = [
+         {
+           name       = "QVAPOR";
+           level      = "(@20220601_1200,@850,*,*)";
+         },
+         {
+           name       = "TMP_P850_ENS_MEAN";
+           level      = [ "(*,*)" ];
+         }
+       ];
 
 Python
 """"""
 
 Using PYTHON_NUMPY or PYTHON_XARRAY:
 
-  * The Python interface for MET is described in Appendix F of the MET
-    User's Guide.
+* The Python interface for MET is described in Appendix F of the MET
+  User's Guide.
 
-  * Two methods for specifying the Python command and input file name
-    are supported. For tools which read a single gridded forecast and/or
-    observation file, both options work. However, only the second option
-    is supported for tools which read multiple gridded data files, such
-    as Ensemble-Stat, Series-Analysis, and MTD.
+* Two methods for specifying the Python command and input file name
+  are supported. For tools which read a single gridded forecast and/or
+  observation file, both options work. However, only the second option
+  is supported for tools which read multiple gridded data files, such
+  as Ensemble-Stat, Series-Analysis, and MTD.
 
-  Option 1:
+Option 1:
 
-    * On the command line, replace the path to the input gridded data
-      file with the constant string PYTHON_NUMPY or PYTHON_XARRAY.
+* On the command line, replace the path to the input gridded data
+  file with the constant string PYTHON_NUMPY or PYTHON_XARRAY.
 
-    * Specify the configuration "name" entry as the Python command to be
-      executed to read the data.
+* Specify the configuration "name" entry as the Python command to be
+  executed to read the data.
 
-    * The "level" entry is not required for Python.
+* The "level" entry is not required for Python.
 
-      For example:
+  For example:
 
-      .. code-block:: none
+  .. code-block:: none
 
-        field = [
-          { name = "read_ascii_numpy.py data/python/fcst.txt FCST"; }
-        ];
+    field = [
+      { name = "read_ascii_numpy.py data/python/fcst.txt FCST"; }
+    ];
 
-  Option 2:
+Option 2:
 
-    * On the command line, leave the path to the input gridded data
-      as is.
+* On the command line, leave the path to the input gridded data
+  as is.
 
-    * Set the configuration "file_type" entry to the constant
-      PYTHON_NUMPY or PYTHON_XARRAY.
+* Set the configuration "file_type" entry to the constant
+  PYTHON_NUMPY or PYTHON_XARRAY.
 
-    * Specify the configuration "name" entry as the Python command to be
-      executed to read the data, but replace the input gridded data file
-      with the constant MET_PYTHON_INPUT_ARG.
+* Specify the configuration "name" entry as the Python command to be
+  executed to read the data, but replace the input gridded data file
+  with the constant MET_PYTHON_INPUT_ARG.
 
-    * The "level" entry is not required for Python.
+* The "level" entry is not required for Python.
 
-      For example:
+  For example:
 
-      .. code-block:: none
+  .. code-block:: none
 
-        file_type = PYTHON_NUMPY;
-        field     = [
-          { name = "read_ascii_numpy.py MET_PYTHON_INPUT_ARG FCST"; }
-        ];
+    file_type = PYTHON_NUMPY;
+    field     = [
+      { name = "read_ascii_numpy.py MET_PYTHON_INPUT_ARG FCST"; }
+    ];
 
 
 .. code-block:: none
@@ -1733,9 +1739,9 @@ time_interp_method
 The "time_interp_method" entry specifies how the climatology data should
 be interpolated in time to the forecast valid time:
 
-  * NEAREST for data closest in time
-  * UW_MEAN for average of data before and after
-  * DW_MEAN for linear interpolation in time of data before and after
+* NEAREST for data closest in time
+* UW_MEAN for average of data before and after
+* DW_MEAN for linear interpolation in time of data before and after
 
 day_interval
 ^^^^^^^^^^^^
@@ -1962,13 +1968,13 @@ mask_missing_flag
 The "mask_missing_flag" entry specifies how missing data should be handled
 in the Wavelet-Stat and MODE tools:
 
-  * NONE to perform no masking of missing data
+* NONE to perform no masking of missing data
 
-  * FCST to mask the forecast field with missing observation data
+* FCST to mask the forecast field with missing observation data
 
-  * OBS to mask the observation field with missing forecast data
+* OBS to mask the observation field with missing forecast data
 
-  * BOTH to mask both fields with missing data from the other
+* BOTH to mask both fields with missing data from the other
 
 .. code-block:: none
 
@@ -2029,10 +2035,10 @@ The "poly" entry contains a comma-separated list of files that define
 verification masking regions. These masking regions may be specified in
 three ways:
 
-  1. An ASCII polyline file containing lat/lon points defining the mask polygon.
-  2. The NetCDF output of the Gen-Vx-Mask tool.
-  3. Any gridded data file followed by a configuration string describing the
-     data to be read and an optional threshold to be applied to that data.
+1. An ASCII polyline file containing lat/lon points defining the mask polygon.
+2. The NetCDF output of the Gen-Vx-Mask tool.
+3. Any gridded data file followed by a configuration string describing the
+   data to be read and an optional threshold to be applied to that data.
 
 These three options are described below:
 
@@ -2315,42 +2321,42 @@ type.method
 The "method" entry is an array of interpolation procedures to be
 applied to the points in the box:
 
-  * MIN         for the minimum value
+* MIN         for the minimum value
 
-  * MAX         for the maximum value
+* MAX         for the maximum value
 
-  * MEDIAN      for the median value
+* MEDIAN      for the median value
 
-  * UW_MEAN     for the unweighted average value
+* UW_MEAN     for the unweighted average value
 
-  * DW_MEAN     for the distance-weighted average value
-    where weight = distance^-2
+* DW_MEAN     for the distance-weighted average value
+  where weight = distance^-2
 
-  * LS_FIT      for a least-squares fit
+* LS_FIT      for a least-squares fit
 
-  * BILIN       for bilinear interpolation (width = 2)
+* BILIN       for bilinear interpolation (width = 2)
 
-  * NEAREST     for the nearest grid point (width = 1)
+* NEAREST     for the nearest grid point (width = 1)
 
-  * BEST        for the value closest to the observation value
+* BEST        for the value closest to the observation value
 
-  * UPPER_LEFT  for the upper left grid point (width = 1)
+* UPPER_LEFT  for the upper left grid point (width = 1)
 
-  * UPPER_RIGHT for the upper right grid point (width = 1)
+* UPPER_RIGHT for the upper right grid point (width = 1)
 
-  * LOWER_RIGHT for the lower right grid point (width = 1)
+* LOWER_RIGHT for the lower right grid point (width = 1)
 
-  * LOWER_LEFT  for the lower left grid point (width = 1)
+* LOWER_LEFT  for the lower left grid point (width = 1)
 
-  * GAUSSIAN    for the Gaussian kernel
+* GAUSSIAN    for the Gaussian kernel
 
-  * MAXGAUSS    for the maximum value followed by a Gaussian smoother
+* MAXGAUSS    for the maximum value followed by a Gaussian smoother
 
-  * GEOG_MATCH  for the nearest grid point where the land/sea mask
-    and geography criteria are satisfied
+* GEOG_MATCH  for the nearest grid point where the land/sea mask
+  and geography criteria are satisfied
 
-  * HIRA        for all neighborhood points to define a spatial
-    ensemble (only in Ensemble-Stat)
+* HIRA        for all neighborhood points to define a spatial
+  ensemble (only in Ensemble-Stat)
 
 .. note::
 
@@ -4048,14 +4054,14 @@ fcst/obs.merge_flag
 """""""""""""""""""
 The "merge_flag" entry specifies the merging methods to be applied:
 
-  * NONE for no merging
+* NONE for no merging
 
-  * THRESH for the double-threshold merging method. Merge objects
-    that would be part of the same object at the lower threshold.
+* THRESH for the double-threshold merging method. Merge objects
+  that would be part of the same object at the lower threshold.
 
-  * ENGINE for the fuzzy logic approach comparing the field to itself
+* ENGINE for the fuzzy logic approach comparing the field to itself
 
-  * BOTH for both the double-threshold and engine merging methods
+* BOTH for both the double-threshold and engine merging methods
 
 .. code-block:: none
 
@@ -4693,14 +4699,14 @@ processing them separately.
 
 For TCStat, the "-column" argument may be set to:
 
-  * "TRACK" for track, along-track, and cross-track errors.
-  * "WIND" for all wind radius errors.
-  * "TI" for track and maximum wind intensity errors.
-  * "AC" for along-track and cross-track errors.
-  * "XY" for x-track and y-track errors.
-  * "col" for a specific column name.
-  * "col1-col2" for a difference of two columns.
-  * "ABS(col or col1-col2)" for the absolute value.
+* "TRACK" for track, along-track, and cross-track errors.
+* "WIND" for all wind radius errors.
+* "TI" for track and maximum wind intensity errors.
+* "AC" for along-track and cross-track errors.
+* "XY" for x-track and y-track errors.
+* "col" for a specific column name.
+* "col1-col2" for a difference of two columns.
+* "ABS(col or col1-col2)" for the absolute value.
 
 Required Args: -line_type, -column
 
