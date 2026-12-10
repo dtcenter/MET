@@ -20,10 +20,14 @@ MET Version 13.0.0-rc2 Release Notes (20261210)
        (`#3585 <https://github.com/dtcenter/MET/issues/3585>`_).
      * **Fix the GRIB1 and GRIB2 readers to reject reduced Gaussian grids instead of reading out of bounds**
        (`#3586 <https://github.com/dtcenter/MET/issues/3586>`_).
+     * Fix compile_MET_all.sh to work around a GNU Fortran 14 and 15 defect that breaks compressed BUFR encoding in NCEPLIBS-bufr
+       (`#3590 <https://github.com/dtcenter/MET/issues/3590>`_).
      * **Fix the regridding from an unstructured grid (UGRID) to use the closest cells**
        (`#3593 <https://github.com/dtcenter/MET/issues/3593>`_).
      * Fix TC-Stat to read the ``event_equal_lead`` configuration file option
        (`#3632 <https://github.com/dtcenter/MET/issues/3632>`_).
+     * Fix Grid-Stat and Point-Stat to skip SEEPS points with missing climatology thresholds
+       (`#3642 <https://github.com/dtcenter/MET/issues/3642>`_).
 
   .. dropdown:: Repository, build, and test
 
