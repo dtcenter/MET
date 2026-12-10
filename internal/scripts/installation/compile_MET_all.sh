@@ -142,23 +142,25 @@ function patch_g2c_aec_3byte {
   if [[ ! -f "${src}" ]] || grep -q 'AEC_DATA_3BYTE' "${src}"; then
     return 0
   fi
-  if ! grep -q '^#include "grib2_int.h"$' "${src}" || \
-     ! grep -q '^        if (nbytes == 3)$' "${src}"; then
+  if ! grep -q '^        if (nbytes == 3)$' "${src}" || \
+     ! grep -q 'ccsds_flags = idrstmpl\[5\];' "${src}" || \
+     ! grep -q -e '^#include "grib2_int.h"$' -e '^#include <libaec.h>$' "${src}"; then
     echo "WARNING: Not patching g2c for 24-bit CCSDS/AEC data since its source does not match the expected version."
     return 0
   fi
 
   echo "Patching g2c to decode 24-bit CCSDS/AEC compressed GRIB2 data (dtcenter/MET#3399)."
-  sed -i.orig \
-    -e 's/^#include "grib2_int.h"$/&\
-#include <libaec.h>/' \
-    -e 's/^        if (nbytes == 3)$/        if (nbytes == 3 \&\& !(ccsds_flags \& AEC_DATA_3BYTE))/' \
-    "${src}"
+  local sed_args=(-e 's/^        if (nbytes == 3)$/        if (nbytes == 3 \&\& !(ccsds_flags \& AEC_DATA_3BYTE))/')
+  if ! grep -q '^#include <libaec.h>$' "${src}"; then
+    sed_args+=(-e 's/^#include "grib2_int.h"$/&\
+#include <libaec.h>/')
+  fi
+  sed -i.orig "${sed_args[@]}" "${src}"
 
-  # Confirm that both lines were rewritten
-  local nchk=$(grep -c -e '^#include <libaec.h>$' -e 'AEC_DATA_3BYTE' "${src}")
-  if [[ ${nchk} -ne 2 ]]; then
-    echo "ERROR: Patching g2c for 24-bit CCSDS/AEC data changed ${nchk} lines rather than the 2 expected." >&2
+  # Confirm that the header is included and the condition was rewritten
+  if ! grep -q '^#include <libaec.h>$' "${src}" || \
+     ! grep -q '^        if (nbytes == 3 && !(ccsds_flags & AEC_DATA_3BYTE))$' "${src}"; then
+    echo "ERROR: Patching g2c for 24-bit CCSDS/AEC data did not produce the expected source." >&2
     exit 1
   fi
 }
