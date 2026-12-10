@@ -135,6 +135,34 @@ function patch_bufrlib_gfortran {
   fi
 }
 
+# Patch NCEPLIBS-g2c to decode 17 to 24 bit CCSDS/AEC compressed GRIB2
+# data packed in 3 bytes per value (NOAA-EMC/NCEPLIBS-g2c#617).
+function patch_g2c_aec_3byte {
+  local src=$1/src/aecunpack.c
+  if [[ ! -f "${src}" ]] || grep -q 'AEC_DATA_3BYTE' "${src}"; then
+    return 0
+  fi
+  if ! grep -q '^#include "grib2_int.h"$' "${src}" || \
+     ! grep -q '^        if (nbytes == 3)$' "${src}"; then
+    echo "WARNING: Not patching g2c for 24-bit CCSDS/AEC data since its source does not match the expected version."
+    return 0
+  fi
+
+  echo "Patching g2c to decode 24-bit CCSDS/AEC compressed GRIB2 data (dtcenter/MET#3399)."
+  sed -i.orig \
+    -e 's/^#include "grib2_int.h"$/&\
+#include <libaec.h>/' \
+    -e 's/^        if (nbytes == 3)$/        if (nbytes == 3 \&\& !(ccsds_flags \& AEC_DATA_3BYTE))/' \
+    "${src}"
+
+  # Confirm that both lines were rewritten
+  local nchk=$(grep -c -e '^#include <libaec.h>$' -e 'AEC_DATA_3BYTE' "${src}")
+  if [[ ${nchk} -ne 2 ]]; then
+    echo "ERROR: Patching g2c for 24-bit CCSDS/AEC data changed ${nchk} lines rather than the 2 expected." >&2
+    exit 1
+  fi
+}
+
 if [[ -z $1 ]]; then
   echo
   echo "No environment configuration file provided (e.g. install_met_env.<machine_name>). Starting compilation with current environment."
@@ -711,6 +739,7 @@ if [[ $COMPILE_G2CLIB -eq 1 ]]; then
   tar -xf ${TAR_DIR}/g2clib-*.tar.gz -C ${LIB_DIR}/g2clib
   cd ${LIB_DIR}/g2clib/NCEP*
   echo "cd `pwd`"
+  patch_g2c_aec_3byte $(pwd)
   run_cmd "mkdir build; cd build"
   run_cmd "cmake -DUSE_AEC=YES -DCMAKE_INSTALL_PREFIX=${LIB_DIR} -DCMAKE_PREFIX_PATH=${LIB_DIR} .. > $(pwd)/g2c.cmake.log 2>&1"
   run_cmd "make ${MAKE_ARGS} > $(pwd)/g2c.make.log 2>&1"
