@@ -20,6 +20,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
        (`#3585 <https://github.com/dtcenter/MET/issues/3585>`_).
      * **Fix the GRIB1 and GRIB2 readers to reject reduced Gaussian grids instead of reading out of bounds**
        (`#3586 <https://github.com/dtcenter/MET/issues/3586>`_).
+     * Fix compile_MET_all.sh to work around a GNU Fortran 14 and 15 defect that breaks compressed BUFR encoding in NCEPLIBS-bufr
+       (`#3590 <https://github.com/dtcenter/MET/issues/3590>`_).
      * **Fix the regridding from an unstructured grid (UGRID) to use the closest cells**
        (`#3593 <https://github.com/dtcenter/MET/issues/3593>`_).
      * Fix TC-Stat to read the ``event_equal_lead`` configuration file option
