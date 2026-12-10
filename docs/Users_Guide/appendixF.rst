@@ -46,6 +46,8 @@ In addition to using **\-\-enable-python** with **configure** as mentioned above
 
 Make sure that these are set as environment variables or that you have included them on the command line prior to running **configure**
 
+If the Python library is not in a directory that the dynamic loader searches by default, the MET executables will not find it at runtime unless its directory is added to their rpath or to **LD_LIBRARY_PATH**. See the description of **MET_PYTHON_LD** in :numref:`installation` for details.
+
 If a user attempts to invoke Python embedding with a version of MET that was not compiled with Python, MET will return an ERROR:
 
 .. code-block:: none
