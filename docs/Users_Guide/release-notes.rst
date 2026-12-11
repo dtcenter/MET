@@ -9,7 +9,7 @@ When applicable, release notes are followed by the GitHub issue number which des
 enhancement, or new feature (`MET GitHub issues <https://github.com/dtcenter/MET/issues>`_).
 Important issues are listed **in bold** for emphasis.
 
-MET Version 13.0.0-rc2 Release Notes (20261210)
+MET Version 13.0.0-rc2 Release Notes (20261211)
 -----------------------------------------------
 
   .. dropdown:: Bugfixes
@@ -35,11 +35,6 @@ MET Version 13.0.0-rc2 Release Notes (20261210)
 
      * Correct the Appendix C descriptions of the SP_CORR, KT_CORR, ANOM_CORR, RPS, and CRPS statistics, and fix User's Guide lists that rendered as block quotes
        (`#3498 <https://github.com/dtcenter/MET/issues/3498>`_).
-
-  .. dropdown:: Known issues
-
-     * GRIB2 fields that use CCSDS (AEC) compression with a binary scale factor of -18, such as some forecasts from the China Meteorological Administration (babj) and NCEP (kwbc), are read with incorrect, out-of-range values. The defect is in NCEPLIBS-g2c version 2.3.0 and earlier, the library MET uses to decode GRIB2 data (`NOAA-EMC/NCEPLIBS-g2c#617 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues/617>`_). Running ``wgrib2 -packing -precision`` on a file shows whether a field uses this packing (``i*2^-18``)
-       (`#3399 <https://github.com/dtcenter/MET/issues/3399>`_).
 
 MET Version 13.0.0-rc1 Release Notes (20261116)
 -----------------------------------------------
