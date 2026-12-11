@@ -14,6 +14,8 @@ MET Version 13.0.0-rc2 Release Notes (20261210)
 
   .. dropdown:: Bugfixes
 
+     * **Fix compile_MET_all.sh to patch NCEPLIBS-g2c so that it decodes GRIB2 data with 24-bit CCSDS compression correctly**
+       (`#3399 <https://github.com/dtcenter/MET/issues/3399>`_).
      * Fix slow ASCII2NC, Point-Stat, and Ensemble-Stat processing caused by recompiling regular expressions
        (`#3580 <https://github.com/dtcenter/MET/issues/3580>`_).
      * Fix the GRIB1 reader so that Pcp-Combine does not match a file missing the requested field
