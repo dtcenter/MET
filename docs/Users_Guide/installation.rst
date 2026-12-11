@@ -15,7 +15,7 @@ environment and hardware that MET is being installed on as it has options
 that are dependent on compiler usage, modulefiles, etc.
 
 There are multiple supported methods for installing MET: using a provided
-compilation script, Docker instances, and Apptainer instances.
+compilation script, Conda, Docker instances, and Apptainer instances.
 All of these methods will be described below. The recommended method is
 using the provided
 :ref:`compile_script_install`.
@@ -475,6 +475,57 @@ Next, review previously asked questions on the installation topic in
 Users are welcome to post any questions they might have that have not been asked.
 Finally, consider one of the remaining installation methods for MET,
 as these may prove more successful.
+
+.. _conda_install:
+
+Using Conda for Installing MET
+==============================
+
+The MET executables are available from the
+`conda-forge <https://conda-forge.org/>`_ channel for installation using
+Conda or Mamba. MET is not distributed as a package of its own. It is
+included in the **metplus** package, which installs the MET executables
+along with the METplus wrappers. The package is built for Linux and macOS.
+It is not available for Windows.
+
+The version of MET in the **metplus** package is the version paired with
+that METplus release, so it may not be the latest MET release. Check the
+`METplus package overview on Anaconda.org <https://anaconda.org/channels/conda-forge/packages/metplus/overview>`_
+for the versions that are available and the supported Python versions.
+
+Create a new Conda environment (optional):
+
+.. code-block:: bash
+
+  conda create --name metplus_env python=3.12
+
+Activate the new environment or an existing one:
+
+.. code-block:: bash
+
+  conda activate metplus_env
+
+Install the **metplus** package from the **conda-forge** channel:
+
+.. code-block:: bash
+
+  conda install -c conda-forge metplus
+
+Activating the environment places the MET executables on the
+:code:`PATH` and sets the **MET_BASE** environment variable, so the MET
+tools can be run directly:
+
+.. code-block:: bash
+
+  plot_data_plane -version
+
+MET is compiled with Python embedding enabled, using the Python installed
+in the environment. Install any packages needed by Python embedding scripts
+into the same environment.
+
+See the
+`Conda section of the METplus Wrappers User's Guide <https://metplus.readthedocs.io/en/latest/Users_Guide/getting_started.html#metplus-conda>`_
+for more information.
 
 Using Docker for Running MET
 ============================
