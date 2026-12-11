@@ -1419,37 +1419,37 @@ GRIB1 and GRIB2
 * The GRIB2_parm is an integer specifying the parameter code.
 
 * The GRIB2_pdt is an integer specifying the product definition
-  template (Table 4.0).
+  template (`Table 4.0 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_table4-0.shtml>`__).
 
 * The GRIB2_process is an integer specifying the generating process
-  (Table 4.3).
+  (`Table 4.3 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_table4-3.shtml>`__).
 
 * The GRIB2_cntr is an integer specifying the originating center.
 
 * The GRIB2_ens_type is an integer specifying the ensemble type
-  (Table 4.6).
+  (`Table 4.6 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_table4-6.shtml>`__).
 
 * The GRIB2_der_type is an integer specifying the derived product
-  type (Table 4.7).
+  type (`Table 4.7 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_table4-7.shtml>`__).
 
 * The GRIB2_stat_type is an integer specifying the statistical
-  processing type (Table 4.10).
+  processing type (`Table 4.10 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_table4-10.shtml>`__).
 
 * The GRIB2_perc_val is an integer specifying the requested percentile
   value (0 to 100) to be used. This applies only to GRIB2 product
-  definition templates 4.6 and 4.10.
+  definition templates `4.6 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_temp4-6.shtml>`__ and `4.10 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_temp4-10.shtml>`__.
 
 * The GRIB2_aerosol_type is an integer specifying the aerosol type
-  (Table 4.233). This applies only to GRIB2 product definition templates
-  4.46 and 4.48.
+  (`Table 4.233 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_table4-233.shtml>`__). This applies only to GRIB2 product definition templates
+  `4.46 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_temp4-46.shtml>`__ and `4.48 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_temp4-48.shtml>`__.
 
 * The GRIB2_aerosol_interval_type is an integer specifying the aerosol
-  size interval (Table 4.91). This applies only to GRIB2 product definition
-  templates 4.46 and 4.48.
+  size interval (`Table 4.91 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_table4-91.shtml>`__). This applies only to GRIB2 product definition
+  templates `4.46 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_temp4-46.shtml>`__ and `4.48 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_temp4-48.shtml>`__.
 
 * The GRIB2_aerosol_size_lower and "GRIB2_aerosol_size_upper" are doubles
   specifying the endpoints of the aerosol size interval. These apply only
-  to GRIB2 product definition templates 4.46 and 4.48.
+  to GRIB2 product definition templates `4.46 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_temp4-46.shtml>`__ and `4.48 <https://www.nco.ncep.noaa.gov/pmb/docs/grib2/grib2_doc/grib2_temp4-48.shtml>`__.
 
 * The GRIB2_ipdtmpl_index and GRIB2_ipdtmpl_val entries are arrays
   of integers which specify the product description template values to
