@@ -9,8 +9,8 @@ When applicable, release notes are followed by the GitHub issue number which des
 enhancement, or new feature (`MET GitHub issues <https://github.com/dtcenter/MET/issues>`_).
 Important issues are listed **in bold** for emphasis.
 
-MET Version 13.0.0 Release Notes (YYYYMMDD)
--------------------------------------------
+MET Version 13.0.0-rc2 Release Notes (20261211)
+-----------------------------------------------
 
   .. dropdown:: Bugfixes
 
@@ -57,7 +57,7 @@ MET Version 13.0.0-rc1 Release Notes (20261116)
        (`#3406 <https://github.com/dtcenter/MET/issues/3406>`_).
      * Improve Ensemble-Stat to more efficiently apply observation error corrections and perturbations
        (`#3426 <https://github.com/dtcenter/MET/issues/3426>`_).
-     * **Enhance Grid-Stat and Ensemble-Stat to normalize the grid_weight_flag = AREA weights to the range (0, 1]**
+     * **Enhance Grid-Stat and Ensemble-Stat to normalize the grid_weight_flag = AREA weights to the range 0 to 1**
        (`#3448 <https://github.com/dtcenter/MET/issues/3448>`_).
      * Rename MET configuration options to avoid names like ``warning`` and ``error``
        (`#3455 <https://github.com/dtcenter/MET/issues/3455>`_).
