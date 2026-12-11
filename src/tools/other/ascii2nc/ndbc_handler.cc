@@ -207,7 +207,6 @@ bool NdbcHandler::_readObservations(LineDataFile &ascii_file)
   //
   // Process the observation lines
   //
-  int bad_line_count = 0;
   data_line.set_delimiter(" ");
 
   // skip the next line which is also a header
@@ -215,9 +214,7 @@ bool NdbcHandler::_readObservations(LineDataFile &ascii_file)
   ascii_file >> data_line;
 
   while (ascii_file >> data_line) {
-    if (!_parseObservationLineStandard(data_line, ascii_file.filename())) {
-      bad_line_count++;
-    }
+    _parseObservationLineStandard(data_line, ascii_file.filename());
   }
   return true;
 }
@@ -258,6 +255,18 @@ bool NdbcHandler::_parseObservationLineStandard(DataLine &data_line,
          << " whose vaild time cannot not be parsed: "
          << filename << "\n\n";
     return false;
+  }
+
+  //
+  // Skip lines outside the valid time window before extracting values.
+  // Count them as rejected the same way _addObservations() would.
+  //
+  if (!_keep_valid_time(valid_time)) {
+    if (!filters.is_filtered(stationLat, stationLon) &&
+        !filters.is_filtered_sid(stationId.c_str())) {
+      num_observations_out_of_range += (int) column.size();
+    }
+    return true;
   }
 
   string quality_flag = na_str;
@@ -498,8 +507,9 @@ double NdbcHandler::_extractDouble(const DataLine &data_line, int ptr) const
 
   // MET #3342 Use a regular expression to match a wider variety of
   //           missing data values
-  if (c == "MM" ||
-      regex_match(c, regex("^[-]*99[9]*$|^[-]*99[9]*\\.[0]*$"))) {
+  // Construct the regex once, since this is called for every value
+  if (static const regex missing_regex("^[-]*99[9]*$|^[-]*99[9]*\\.[0]*$");
+      c == "MM" || regex_match(c, missing_regex)) {
     return bad_data_double;
   }
 

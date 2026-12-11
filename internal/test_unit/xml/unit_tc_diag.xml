@@ -7,6 +7,7 @@
   <!ENTITY CONFIG_DIR     "&TEST_DIR;/config">
   <!ENTITY DATA_DIR       "&INPUT_DIR;/tc_data">
   <!ENTITY DATA_DIR_MODEL "&INPUT_DIR;/model_data">
+  <!ENTITY MET_PYTHON_EXE "${MET_TEST_MET_PYTHON_EXE}">
 ]>
 
 <!-- Requires: None -->
@@ -36,6 +37,54 @@
       <exist>&OUTPUT_DIR;/tc_diag/sal092022_gfso_doper_2022092400_cyl_grid_parent.nc</exist>
       <exist>&OUTPUT_DIR;/tc_diag/sal092022_gfso_doper_2022092400_diag.nc</exist>
       <exist>&OUTPUT_DIR;/tc_diag/sal092022_gfso_doper_2022092400_diag.dat</exist>
+    </output>
+  </test>
+
+  <test name="tc_diag_IAN_NO_F000">
+    <exec>mkdir -p &OUTPUT_DIR;/tc_diag/no_f000; \
+          echo "&DATA_DIR_MODEL;/grib2/gfs/gfs.0p25.2022092400.f006.grib2 \
+                &DATA_DIR_MODEL;/grib2/gfs/gfs.0p25.2022092400.f012.grib2 \
+                &DATA_DIR_MODEL;/grib2/gfs/gfs.0p25.2022092400.f018.grib2 \
+                &DATA_DIR_MODEL;/grib2/gfs/gfs.0p25.2022092400.f024.grib2" \
+                > &OUTPUT_DIR;/tc_diag/no_f000/gfs_2022092400_file_list; \
+          &MET_BIN;/tc_diag</exec>
+    <param> \
+      -deck &DATA_DIR;/adeck/aal092022_OFCL_SHIP_AVNO.dat \
+      -data parent GFSO &OUTPUT_DIR;/tc_diag/no_f000/gfs_2022092400_file_list \
+      -config &CONFIG_DIR;/TCDiagConfig_ian \
+      -outdir &OUTPUT_DIR;/tc_diag/no_f000 \
+      -v 2
+    </param>
+    <output>
+      <exist>&OUTPUT_DIR;/tc_diag/no_f000/sal092022_gfso_doper_2022092400_cyl_grid_parent.nc</exist>
+      <exist>&OUTPUT_DIR;/tc_diag/no_f000/sal092022_gfso_doper_2022092400_diag.nc</exist>
+      <exist>&OUTPUT_DIR;/tc_diag/no_f000/sal092022_gfso_doper_2022092400_diag.dat</exist>
+    </output>
+  </test>
+
+  <!-- Runs the diagnostics script through MET_PYTHON_EXE. Prefixing it  -->
+  <!-- with /usr/bin/env also checks that a MET_PYTHON_EXE value holding -->
+  <!-- arguments is split on whitespace, as is diag_script.               -->
+  <test name="tc_diag_IAN_user_python">
+    <exec>mkdir -p &OUTPUT_DIR;/tc_diag/user_python; \
+          echo "&DATA_DIR_MODEL;/grib2/gfs/gfs.0p25.2022092400.f000.grib2 \
+                &DATA_DIR_MODEL;/grib2/gfs/gfs.0p25.2022092400.f006.grib2" \
+                > &OUTPUT_DIR;/tc_diag/user_python/gfs_2022092400_file_list; \
+          &MET_BIN;/tc_diag</exec>
+    <env>
+      <pair><name>MET_PYTHON_EXE</name> <value>/usr/bin/env &MET_PYTHON_EXE;</value></pair>
+    </env>
+    <param> \
+      -deck &DATA_DIR;/adeck/aal092022_OFCL_SHIP_AVNO.dat \
+      -data parent GFSO &OUTPUT_DIR;/tc_diag/user_python/gfs_2022092400_file_list \
+      -config &CONFIG_DIR;/TCDiagConfig_ian \
+      -outdir &OUTPUT_DIR;/tc_diag/user_python \
+      -v 2
+    </param>
+    <output>
+      <exist>&OUTPUT_DIR;/tc_diag/user_python/sal092022_gfso_doper_2022092400_cyl_grid_parent.nc</exist>
+      <exist>&OUTPUT_DIR;/tc_diag/user_python/sal092022_gfso_doper_2022092400_diag.nc</exist>
+      <exist>&OUTPUT_DIR;/tc_diag/user_python/sal092022_gfso_doper_2022092400_diag.dat</exist>
     </output>
   </test>
 

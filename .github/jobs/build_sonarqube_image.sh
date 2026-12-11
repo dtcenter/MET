@@ -6,7 +6,7 @@ DOCKERHUB_TAG=met-sonarqube-gha
 
 DOCKERFILE_PATH=${GITHUB_WORKSPACE}/internal/scripts/docker/Dockerfile.sonarqube
 
-CMD_LOGFILE=${GITHUB_WORKSPACE}/sonarqube_build.log
+SONARQUBE_LOGFILE=${GITHUB_WORKSPACE}/sonarqube_build.log
 
 #
 # Define the $SONAR_REFERENCE_BRANCH as the
@@ -14,27 +14,38 @@ CMD_LOGFILE=${GITHUB_WORKSPACE}/sonarqube_build.log
 #   - Manual setting for workflow dispatch
 #   - Source branch for any pushes (e.g. develop)
 #
-if [ "${GITHUB_EVENT_NAME}" == "pull_request" ]; then
+unset SONAR_PULLREQUEST_KEY
+if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
   export SONAR_REFERENCE_BRANCH=${GITHUB_BASE_REF}
-elif [ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]; then
+  if [[ -z "${PULL_REQUEST_NUMBER}" ]]; then
+    echo "ERROR: ${0} -> \$PULL_REQUEST_NUMBER required for pull_request events!" >&2
+    exit 1
+  fi
+  export SONAR_PULLREQUEST_KEY=${PULL_REQUEST_NUMBER}
+elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
   export SONAR_REFERENCE_BRANCH=${WD_REFERENCE_BRANCH}
 else
   export SONAR_REFERENCE_BRANCH=${SOURCE_BRANCH}
 fi
 
-echo SONAR_REFERENCE_BRANCH=${SONAR_REFERENCE_BRANCH}
+if [[ -z "${SONAR_TOKEN}" ]]; then
+  echo "ERROR: ${0} -> \$SONAR_TOKEN not defined!" >&2
+  exit 1
+fi
 
-time_command docker build -t ${DOCKERHUB_TAG} \
+echo SONAR_REFERENCE_BRANCH=${SONAR_REFERENCE_BRANCH}
+echo SONAR_PULLREQUEST_KEY=${SONAR_PULLREQUEST_KEY}
+
+if ! time_command -l "${SONARQUBE_LOGFILE}" docker build -t ${DOCKERHUB_TAG} \
     --build-arg MET_BASE_REPO \
     --build-arg MET_BASE_TAG \
     --build-arg SOURCE_BRANCH \
     --build-arg SONAR_SCANNER_VERSION \
     --build-arg SONAR_HOST_URL \
-    --build-arg SONAR_TOKEN \
+    --secret id=SONAR_TOKEN,env=SONAR_TOKEN \
     --build-arg SONAR_REFERENCE_BRANCH \
-    -f $DOCKERFILE_PATH ${GITHUB_WORKSPACE}
-if [ $? != 0 ]; then
-  cat ${CMD_LOGFILE}
+    --build-arg SONAR_PULLREQUEST_KEY \
+    -f $DOCKERFILE_PATH ${GITHUB_WORKSPACE}; then
   exit 1
 fi
 

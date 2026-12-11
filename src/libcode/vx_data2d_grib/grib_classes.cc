@@ -257,7 +257,7 @@ return *this;
 
 void GribRecord::extend_data(int n)
 {
-    if (data.capacity() >= n)
+    if ((int) data.capacity() >= n)
         return;
 
     data.reserve(n);
@@ -269,7 +269,7 @@ void GribRecord::extend_data(int n)
 
 void GribRecord::extend_bitmap(int n)
 {
-    if (bitmap.capacity() >= n)
+    if ((int) bitmap.capacity() >= n)
         return;
 
     bitmap.reserve(n);
@@ -298,25 +298,41 @@ byte = k/8;
 
 c1 = (unsigned char *) (&u);
 
+   //
+   //  the four byte read below can run past the end of the data section,
+   //  which is padded only to a byte boundary.  Those trailing bytes are
+   //  shifted and masked away, so read what the record holds and zero fill.
+   //
+
+const int n_avail = (int) data.size() - byte;
+
+if ( n_avail <= 0 )  return 0;
+
 c2 = data.data() + byte;
 
-   //
-   //  we might go past the end of the data
-   //  buffer here, but that's OK since we're
-   //  only reading, not writing, and the
-   //  garbage will get masked out
-   //
+u = 0;
 
-if(native_endian == big_endian) {
-   c1[0] = c2[0];
-   c1[1] = c2[1];
-   c1[2] = c2[2];
-   c1[3] = c2[3];
+if ( n_avail >= 4 )  {
+
+   if(native_endian == big_endian) {
+      c1[0] = c2[0];
+      c1[1] = c2[1];
+      c1[2] = c2[2];
+      c1[3] = c2[3];
+   } else {
+      c1[3] = c2[0];
+      c1[2] = c2[1];
+      c1[1] = c2[2];
+      c1[0] = c2[3];
+   }
+
 } else {
-   c1[3] = c2[0];
-   c1[2] = c2[1];
-   c1[1] = c2[2];
-   c1[0] = c2[3];
+
+   for (int i=0; i<n_avail; ++i)  {
+      if(native_endian == big_endian)  c1[i]     = c2[i];
+      else                             c1[3 - i] = c2[i];
+   }
+
 }
 
 shift = 32 - word_size - (k%8);
@@ -746,7 +762,7 @@ bytes_processed = 0;
    //  Infer the record number by the current file position
    //
 
-for (g.rec_num=0,j=0; j<(rep->n_records); ++j)  {
+for (g.rec_num=0,j=0; j<((int) rep->n_records); ++j)  {
 
    if ( file_pos == rep->record_info[j].lseek_offset )  {
       g.rec_num = j+1;
@@ -1099,7 +1115,7 @@ while ( read_record(*g) )  {
 
    ++rep->n_records;
 
-   if ( rep->n_records >= rep->n_alloc )  rep->record_extend(rep->n_alloc + 1);
+   if ( (int) rep->n_records >= rep->n_alloc )  rep->record_extend(rep->n_alloc + 1);
 
 }
 
@@ -1182,7 +1198,7 @@ B = min<int>(bytes, rep->buf_size - buffer_offset);   //  to please fortify
 
 n_read = ::read(rep->fd, (rep->buf.data() + buffer_offset), B);
 
-if ( n_read != B )  {
+if ( n_read != static_cast<size_t>(B) )  {
 
    mlog << Error << "\nGribFile::read() -> file read error ... requested " << B << " bytes, got " << n_read << "\n\n";
 
@@ -1250,7 +1266,7 @@ off_t GribFile::record_offset(int n)
 
 {
 
-if ( (n < 0) || (n >= (rep->n_records)) )  {
+if ( (n < 0) || (n >= ((int) rep->n_records)) )  {
 
    mlog << Error << "\nGribFile::record_offset(int) -> range check error\n\n";
 
@@ -1270,7 +1286,7 @@ int GribFile::gribcode(int n)
 
 {
 
-if ( (n < 0) || (n >= (rep->n_records)) )  {
+if ( (n < 0) || (n >= ((int) rep->n_records)) )  {
 
    mlog << Error << "\nGribFile::gribcode(int) -> range check error\n\n";
 
@@ -1328,7 +1344,7 @@ void GribFile::seek_record(int n)
 
 {
 
-if ( (n < 0) || (n >= (rep->n_records)) )  {
+if ( (n < 0) || (n >= ((int) rep->n_records)) )  {
 
    mlog << Error << "\nGribFile::seek_record(int) -> range check error\n\n";
 

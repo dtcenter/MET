@@ -54,22 +54,22 @@
 ////////////////////////////////////////////////////////////////////////
 
 // Program name
-static const char* program_name = "tc_diag";
+static const char* const program_name = "tc_diag";
 
 // Default configuration file name
-static const char* default_config_filename =
+static const char* const default_config_filename =
    "MET_BASE/config/TCDiagConfig_default";
 
 // Default output directory
-static const char* default_out_dir = ".";
+static const char* const default_out_dir = ".";
 
 // Output file suffix names
-static const char* nc_cyl_grid_suffix = "_cyl_grid_{domain}.nc";
-static const char* nc_diag_suffix     = "_diag.nc";
-static const char* cira_diag_suffix   = "_diag.dat";
+static const char* const nc_cyl_grid_suffix = "_cyl_grid_{domain}.nc";
+static const char* const nc_diag_suffix     = "_diag.nc";
+static const char* const cira_diag_suffix   = "_diag.dat";
 
 // Default output prefix
-static const char* default_out_prefix = "";
+static const char* const default_out_prefix = "";
 
 // Diagnostics bad data value
 static const double diag_bad_data_double = 9999.0;
@@ -89,7 +89,6 @@ static std::map<std::string,DataOptInfo> data_opt_map;
 static StringArray    deck_source, deck_model_suffix;
 static ConcatString   config_file;
 static TCDiagConfInfo conf_info;
-static GrdFileType    file_type = FileType_None;
 
 // Optional arguments
 static ConcatString out_dir;
@@ -120,16 +119,10 @@ class TmpFileInfo {
          //  RngAziGrid whose copy constructor is deleted by GridRep's being
          //  inaccessible.
          //
-         //  noexcept is declared rather than deduced.  The deduced
-         //  specification is potentially throwing, because assigning ra_grid
-         //  falls back to RngAziGrid's copy assignment and grid_out is a Grid,
-         //  which deep copies its GridRep; both allocate.  The only exception
-         //  that can produce is std::bad_alloc, which no MET tool can ever
-         //  observe: met_main() calls set_handlers(), whose
-         //  set_new_handler(oom) exits the process before operator new throws.
+         //  MET #3443 noexcept is omitted deliberately; it breaks icpc 19.x.
          //
 
-      TmpFileInfo & operator=(TmpFileInfo &&) noexcept = default;
+      TmpFileInfo & operator=(TmpFileInfo &&) = default;
 
       //////////////////////////////////////////////////////////////////
 
@@ -182,6 +175,11 @@ class TmpFileInfo {
 
       void close();
 
+         //  Reopen read-only after the Python diagnostics, which need it
+         //  closed (HDF5 file locking and shared HDF5 handles)
+
+      void reopen_read_only();
+
       void clear();
 
       void setup_nc_file(const DomainInfo &,
@@ -198,8 +196,6 @@ static std::map<std::string,TmpFileInfo> tmp_file_map;
 // Variables for Output Files
 //
 ////////////////////////////////////////////////////////////////////////
-
-static unixtime init_ut = (unixtime) 0;
 
 class OutFileInfo {
 

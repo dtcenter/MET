@@ -33,9 +33,6 @@ static const LatLonData GlobalTenthData =
    { "GlobalTenthDegree", -90.0, -0.0, 0.1, 0.1, 1801, 3601 };
 static const Grid grid_mask(GlobalTenthData);
 
-// Reference valid time for climatology data
-static unixtime vx_valid_ut = 0;
-
 // Indices for the output flag types in the configuration file
 static const int i_fho       =  0;
 static const int i_ctc       =  1;
@@ -128,6 +125,7 @@ class PairStatVxOpt {
       //////////////////////////////////////////////////////////////////
 
       VxPairDataPoint vx_pd;              // Matched pair data [n_mask]
+      PointWeightInfo point_weight_info;  // Point weighting information for this task
       std::vector<StatHdrInfo> vx_hdr;    // Track header inputs [n_mask]
       bool convert_censor_flag;           // Conversion and/or censoring requested
 
@@ -287,7 +285,7 @@ class PairStatConfInfo {
       // Mapping of mask names to Station ID lists
       std::map<ConcatString,MaskSID> mask_sid_map;
 
-      PointWeightType point_weight_flag;    // Point weighting flag
+      PointWeightInfo point_weight_info;    // Point weighting settings, copied to each task
 
       ConcatString tmp_dir;                 // Directory for temporary files
       ConcatString version;                 // Config file version

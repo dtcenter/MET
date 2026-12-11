@@ -233,6 +233,50 @@ inline void CommandLine::allow_unrecognized_switches() { AllowUnrecognizedSwitch
 
 ////////////////////////////////////////////////////////////////////////
 
+   //
+   //  Run cmd without a shell and return its wait status
+   //
+
+extern int spawn_command(const StringArray & cmd);
+
+
+////////////////////////////////////////////////////////////////////////
+
+   //
+   //  Whitespace that separates command words
+   //
+
+static const char command_word_delims [] = " \t\n\r\f\v";
+
+   //
+   //  Add the words of text to cmd and return how many
+   //
+
+extern int add_command_words(StringArray & cmd, const char * text);
+
+
+////////////////////////////////////////////////////////////////////////
+
+   //
+   //  Add the MET_PYTHON_EXE words to cmd, or exit if there are none
+   //
+
+extern void add_python_exe_or_exit(StringArray & cmd, const char * python_exe,
+                                   const char * caller);
+
+
+////////////////////////////////////////////////////////////////////////
+
+   //
+   //  Run cmd with spawn_command(), or exit if it fails
+   //
+
+extern void spawn_command_or_exit(const StringArray & cmd, const char * description,
+                                  const char * caller);
+
+
+////////////////////////////////////////////////////////////////////////
+
 
 #endif   /*  __COMMAND_LINE_H__  */
 

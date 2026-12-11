@@ -48,7 +48,14 @@ STATAnalysisJob::STATAnalysisJob() {
 
 STATAnalysisJob::~STATAnalysisJob() {
 
-   clear();
+   try { clear(); }
+   catch(...) {
+      //  a destructor must not propagate exceptions.  fputs is used
+      //  rather than mlog or cerr because neither is guaranteed not
+      //  to throw, which would defeat the purpose of this catch.
+      fputs("\nWARNING: STATAnalysisJob::~STATAnalysisJob() -> "
+            "ignoring exception thrown during cleanup\n\n", stderr);
+   }
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -185,6 +192,10 @@ void STATAnalysisJob::clear() {
    close_dump_row_file();
    close_stat_file();
 
+   // Closing the files does not clear the paths. Leaving them set meant a
+   // cleared job still carried the previous job's output file names.
+   dump_row.clear();
+   stat_file.clear();
 
    stat_row = 0;
 

@@ -168,7 +168,21 @@ Filename = _filename;
 
 GF->seek_record(0);
 
-(*GF) >> CurrentRecord;
+   //
+   //  a failed read leaves the record empty, so check before dereferencing it
+   //
+
+if ( 1 != ( (*GF) >> CurrentRecord ) || ! CurrentRecord.gds )  {
+
+   mlog << Error << "\nMetGrib1DataFile::open(const char *) -> "
+        << "unable to read the first record and its grid definition section "
+        << "from grib1 file \"" << _filename << "\"\n\n";
+
+   close();
+
+   return false;
+
+}
 
 Raw_Grid = std::make_unique<Grid>();
 
@@ -281,7 +295,7 @@ bool MetGrib1DataFile::read_record(const int n, const bool read_plane /* = true 
    //
    // check range
    //
-if ( (n < 0) || (n > GF->n_records()) )  {
+if ( (n < 0) || (n > (int) GF->n_records()) )  {
 
 mlog << Error << "\nMetGrib1DataFile::read_record() -> "
      << "range check error ... n = " << n << "\n\n";
@@ -296,9 +310,9 @@ exit ( 1 );
 GF->seek_record(n);
 
    //
-   // read it into rec
+   // read it into rec; operator>> returns 1 on success, so test for that
    //
-if ( ! ( (*GF) >> CurrentRecord) )  {
+if ( 1 != ( (*GF) >> CurrentRecord) )  {
 
 mlog << Error << "\nMetGrib1DataFile::read_record() -> "
      << "trouble reading record number " << n << "\n\n";
@@ -343,7 +357,7 @@ count = 0;
 
 j_match = -1;
 
-for (j=0; j<(GF->n_records()); ++j)  {
+for (j=0; j<((int) GF->n_records()); ++j)  {
 
    if ( ! read_record(j) )  {
 
@@ -480,7 +494,7 @@ int MetGrib1DataFile::data_plane_array(VarInfo &vinfo,
    plane_array.clear();
 
    // Loop through the records in the GRIB file looking for matches
-   for(int i=0; i<GF->n_records(); i++) {
+   for(int i=0; i<(int) GF->n_records(); i++) {
 
       // Read the current record
       GF->seek_record(i);
@@ -631,7 +645,7 @@ int MetGrib1DataFile::index(VarInfo &vinfo){
    }
 
    //  look at records until a match is found
-   for (rec=0; rec < GF->n_records(); rec++){
+   for (rec=0; rec < (int) GF->n_records(); rec++){
 
       //  read only the header information
       if( ! read_record(rec, false) ){
@@ -642,6 +656,14 @@ int MetGrib1DataFile::index(VarInfo &vinfo){
       //  if an exact match is found, break
       if( is_exact_match(vinfo_g, CurrentRecord) ) break;
 
+   }
+
+   //  check for no match
+   if( rec == (int) GF->n_records() ) {
+      mlog << Debug(4) << "MetGrib1DataFile::index() -> "
+           << "no exact match found for VarInfo \"" << vinfo.magic_str()
+           << "\" in GRIB file \"" << filename() << "\".\n";
+      return -1;
    }
 
    //  read the time information for the matched record

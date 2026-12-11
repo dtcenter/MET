@@ -25,7 +25,7 @@ Which statistics are the same, but with different names?
   * - Gilbert Skill Score
     - Equitable Threat Score
   * - Hanssen and Kuipers Discriminant
-    - True Skill Statistic, Pierce's Skill Score
+    - True Skill Statistic, Peirce's Skill Score
   * - Heidke Skill Score
     - Cohen's K
   * - Odds Ratio Skill Score
@@ -272,7 +272,7 @@ Instead of C2 being calculated by the user’s dataset,
 .. math:: \text{HSS } = \text{T*EC },
 
 where EC is allowed to be prescribed by the user ranging from 0 to 1. By default the EC is set to 1 divided by the number of contingency table categories,
-e.g. EC is set to 0.33333 for a 3 category (tercile) forecast and 0.5 for a two category (binary) forecast.
+e.g., EC is set to 0.33333 for a 3 category (tercile) forecast and 0.5 for a two category (binary) forecast.
 
 HSS_EC can range from minus infinity to 1. A perfect forecast would have HSS_EC = 1.
 
@@ -327,7 +327,7 @@ The extreme dependency index measures the association between forecast and obser
 
 where *H* and *F* are the Hit Rate and False Alarm Rate, respectively.
 
-EDI can range from :math:`-\infty` to 1, with 0 representing no skill. A perfect forecast would have a value of EDI = 1 (:ref:`Ferro and Stephenson, 2011 <Stephenson-2008>`).
+EDI can range from :math:`-\infty` to 1, with 0 representing no skill. A perfect forecast would have a value of EDI = 1 (:ref:`Ferro and Stephenson, 2011 <Ferro-2011>`).
 
 Symmetric Extreme Dependency Score (SEDS)
 -----------------------------------------
@@ -338,7 +338,7 @@ The symmetric extreme dependency score measures the association between forecast
 
 .. math:: \text{SEDS } = \frac{2 \ln [\frac{(n_{11} + n_{01}) (n_{11} + n_{10})}{T^2}]}{\ln (\frac{n_{11}}{T})} - 1.
 
-SEDS can range from :math:`-\infty` to 1, with 0 representing no skill. A perfect forecast would have a value of SEDS = 1 (:ref:`Ferro and Stephenson, 2011 <Stephenson-2008>`).
+SEDS can range from :math:`-\infty` to 1, with 0 representing no skill. A perfect forecast would have a value of SEDS = 1 (:ref:`Ferro and Stephenson, 2011 <Ferro-2011>`).
 
 Symmetric Extremal Dependency Index (SEDI)
 ------------------------------------------
@@ -351,7 +351,7 @@ The symmetric extremal dependency index measures the association between forecas
 
 where :math:`H = \frac{n_{11}}{n_{11} + n_{01}}` and :math:`F = \frac{n_{10}}{n_{00} + n_{10}}` are the Hit Rate and False Alarm Rate, respectively.
 
-SEDI can range from :math:`-\infty` to 1, with 0 representing no skill. A perfect forecast would have a value of SEDI = 1. SEDI approaches 1 only as the forecast approaches perfection (:ref:`Ferro and Stephenson, 2011 <Stephenson-2008>`).
+SEDI can range from :math:`-\infty` to 1, with 0 representing no skill. A perfect forecast would have a value of SEDI = 1. SEDI approaches 1 only as the forecast approaches perfection (:ref:`Ferro and Stephenson, 2011 <Ferro-2011>`).
 
 Bias-Adjusted Gilbert Skill Score (BAGSS)
 -----------------------------------------
@@ -383,11 +383,11 @@ Included in SEEPS output :numref:`table_PS_format_info_SEEPS` and SEEPS_MPR outp
 The SEEPS scoring matrix (equation 15 from :ref:`Rodwell et al, 2010 <Rodwell-2010>`) is:
 
 .. math:: \{S^{S}_{vf}\} = \frac{1}{2}
-          \begin{Bmatrix}
-             0 & \frac{1}{1-p_1} & \frac{1}{p_3} + \frac{1}{1-p_1}\\
-             \frac{1}{p_1} & 0 & \frac{1}{p_3}\\
-             \frac{1}{p_1} + \frac{1}{1-p_3} & \frac{1}{1-p_3} & 0
-          \end{Bmatrix}
+  \begin{Bmatrix}
+     0 & \frac{1}{1-p_1} & \frac{1}{p_3} + \frac{1}{1-p_1}\\
+     \frac{1}{p_1} & 0 & \frac{1}{p_3}\\
+     \frac{1}{p_1} + \frac{1}{1-p_3} & \frac{1}{1-p_3} & 0
+  \end{Bmatrix}
 
 In addition, Rodwell et al (2011) note that SEEPS can be written as the mean of two 2-category scores that individually assess the dry/light and light/heavy thresholds (:ref:`Rodwell et al., 2011 <Rodwell-2011>`). Each of these scores is like 1 – HK, but written as:
 
@@ -461,11 +461,15 @@ Spearman Rank Correlation Coefficient :math:`(\rho_{s})`
 
 Called "SP_CORR" in CNT :numref:`table_PS_format_info_CNT`
 
-The Spearman rank correlation coefficient (:math:`\rho_{s}`) is a robust measure of association that is based on the ranks of the forecast and observed values rather than the actual values. That is, the forecast and observed samples are ordered from smallest to largest and rank values (from 1 to **n**, where **n** is the total number of pairs) are assigned. The pairs of forecast-observed ranks are then used to compute a correlation coefficient, analogous to the Pearson correlation coefficient, **r**.
+The Spearman rank correlation coefficient (:math:`\rho_{s}`) is a robust measure of association that is based on the ranks of the forecast and observed values rather than the actual values. That is, the forecast and observed samples are ordered from smallest to largest and rank values (from 1 to **n**, where **n** is the total number of pairs) are assigned. Tied values are assigned the mean of the ranks they span. The pairs of forecast-observed ranks are then used to compute a correlation coefficient, analogous to the Pearson correlation coefficient, **r**. MET computes :math:`\rho_{s}` in this way, as the Pearson correlation coefficient of the ranks.
 
-A simpler formulation of the Spearman-rank correlation is based on differences between the each of the pairs of ranks (denoted as :math:`d_{i}`):
+A simpler formulation of the Spearman-rank correlation is based on differences between each of the pairs of ranks (denoted as :math:`d_{i}`):
 
-.. math:: \rho_{s} = \frac{6}{n(n^2 - 1)} \sum_{i=1}^n d_i^2
+.. math:: \rho_{s} = 1 - \frac{6}{n(n^2 - 1)} \sum_{i=1}^n d_i^2
+
+This simpler formulation is exact only when there are no tied values. When ties are present, it differs from the Pearson correlation coefficient of the ranks.
+
+When both the forecast and observation fields are precipitation, MET excludes the pairs in which both the forecast and observed values are zero before computing the ranks, for both :math:`\rho_{s}` and Kendall's :math:`\tau` (below). In computing :math:`\rho_{s}`, MET applies the matched pair weights, such as those requested by the **grid_weight_flag** or **point_weight_flag** configuration options. Kendall's :math:`\tau` counts each comparison equally and is not weighted.
 
 Like **r**, the Spearman rank correlation coefficient ranges between -1 and 1; a value of 1 indicates perfect correlation and a value of -1 indicates perfect negative correlation. A value of 0 indicates that the forecasts and observations are not correlated.
 
@@ -474,11 +478,19 @@ Kendall's Tau Statistic ( :math:`\tau`)
 
 Called "KT_CORR" in CNT output :numref:`table_PS_format_info_CNT`
 
-Kendall's Tau statistic ( :math:`\tau`) is a robust measure of the level of association between the forecast and observation pairs. It is defined as
+Kendall's Tau statistic ( :math:`\tau`) is a robust measure of the level of association between the forecast and observation pairs. It is computed by comparing each ( :math:`f_{i}, o_{i}`) pair with every other ( :math:`f_{j}, o_{j}`) pair in the sample, for a total of :math:`n(n - 1) / 2` comparisons. Each comparison is classified as follows:
 
-.. math:: \tau = \frac{N_C - N_D}{n(n - 1) / 2}
+* Concordant, if the forecast and observation values are ordered the same way, that is, if :math:`f_i > f_j` and :math:`o_i > o_j`, or :math:`f_i < f_j` and :math:`o_i < o_j`.
+* Discordant, if they are ordered in opposite ways, that is, if :math:`f_i > f_j` and :math:`o_i < o_j`, or :math:`f_i < f_j` and :math:`o_i > o_j`.
+* A forecast tie, if :math:`f_i = f_j` and :math:`o_i \neq o_j`.
+* An observation tie, if :math:`f_i \neq f_j` and :math:`o_i = o_j`.
+* Not counted, if :math:`f_i = f_j` and :math:`o_i = o_j`.
 
-where :math:`N_C` is the number of "concordant" pairs and :math:`N_D` is the number of "discordant" pairs. Concordant pairs are identified by comparing each pair with all other pairs in the sample; this can be done most easily by ordering all of the ( :math:`f_{i}, o_{i}`) pairs according to :math:`f_{i}`, in which case the :math:`o_{i}` values won't necessarily be in order. The number of concordant matches of a particular pair with other pairs is computed by counting the number of pairs (with larger values) for which the value of :math:`o_i` for the current pair is exceeded (that is, pairs for which the values of **f** and **o** are both larger than the value for the current pair). Once this is done, :math:`N_C` is computed by summing the counts for all pairs. The total number of possible pairs is :math:`N_C`; thus, the number of discordant pairs is :math:`N_D`.
+Let :math:`N_C` be the number of concordant comparisons, :math:`N_D` the number of discordant comparisons, :math:`T_f` the number of forecast ties, and :math:`T_o` the number of observation ties. MET computes the tie-corrected version of the statistic, known as Kendall's :math:`\tau_b`:
+
+.. math:: \tau = \frac{N_C - N_D}{\sqrt{(N_C + N_D + T_f)(N_C + N_D + T_o)}}
+
+When there are no ties, the denominator reduces to :math:`n(n - 1) / 2`, and :math:`\tau` is the same as the simpler :math:`\tau_a` statistic, :math:`(N_C - N_D) / (n(n - 1) / 2)`.
 
 Like **r** and :math:`\rho_{s}`, Kendall's Tau ( :math:`\tau`) ranges between -1 and 1; a value of 1 indicates perfect association (concordance) and a value of -1 indicates perfect negative association. A value of 0 indicates that the forecasts and observations are not associated.
 
@@ -566,7 +578,7 @@ MAE is less influenced by large errors and also does not depend on the mean erro
 InterQuartile Range of the Errors (IQR)
 ---------------------------------------
 
-Called "IQR" in CNT output :numref:`table_PS_format_info_CNT`
+Called "EIQR" in CNT output :numref:`table_PS_format_info_CNT`
 
 The InterQuartile Range of the Errors (IQR) is the difference between the 75th and 25th percentiles of the errors. It is defined as :math:`\text{IQR} = p_{75} (f_i - o_i) - p_{25} (f_i - o_i)`.
 
@@ -620,7 +632,7 @@ The anomaly correlation coefficient is equivalent to the Pearson correlation coe
 
 .. math:: \text{Anomaly Correlation} = \frac{\sum(f_i - {c_f}_i)(o_i - {c_o}_i)}{\sqrt{\sum(f_i - {c_f}_i)^2} \sqrt{\sum(o_i - {c_o}_i)^2}} .
 
-The centered anomaly correlation coefficient (ANOM_CORR) which includes the mean error is defined as:
+The centered anomaly correlation coefficient (ANOM_CORR), which removes the mean error by subtracting the mean forecast and observed anomalies, is defined as:
 
 .. only:: latex
 
@@ -630,7 +642,7 @@ The centered anomaly correlation coefficient (ANOM_CORR) which includes the mean
 
   .. math:: \text{ANOM_CORR } = \frac{ \overline{[(f - c_f) - \overline{(f - c_f)}][(o - c_o) - \overline{(o - c_o)}]}}{ \sqrt{ \overline{( (f - c_f) - \overline{(f - c_f)})^2} \overline{( (o - c_o) - \overline{(o - c_o)})^2}}}
 
-The uncentered anomaly correlation coefficient (ANOM_CORR_UNCNTR) which does not include the mean errors is defined as:
+The uncentered anomaly correlation coefficient (ANOM_CORR_UNCNTR), which does not subtract the mean anomalies and therefore includes the mean error, is defined as:
 
 .. math:: \text{Anomaly Correlation Raw } = \frac{ \overline{(f - c_f)(o - c_o)}}{ \sqrt{\overline{(f - c_f)^2} \overline{(o - c_o)^2}}}
 
@@ -641,7 +653,7 @@ Partial Sums Lines (SL1L2, SAL1L2, VL1L2, VAL1L2)
 
 :numref:`table_PS_format_info_SL1L2`, :numref:`table_PS_format_info_SAL1L2`, :numref:`table_PS_format_info_VL1L2`, and :numref:`table_PS_format_info_VAL1L2`
 
-The SL1L2, SAL1L2, VL1L2, and VAL1L2 line types are used to store data summaries (e.g. partial sums) that can later be accumulated into verification statistics. These are divided according to scalar or vector summaries (S or V). The climate anomaly values (A) can be stored in place of the actuals, which is just a re-centering of the values around the climatological average. L1 and L2 refer to the L1 and L2 norms, the distance metrics commonly referred to as the "city block" and "Euclidean" distances. The city block is the absolute value of a distance while the Euclidean distance is the square root of the squared distance.
+The SL1L2, SAL1L2, VL1L2, and VAL1L2 line types are used to store data summaries (e.g., partial sums) that can later be accumulated into verification statistics. These are divided according to scalar or vector summaries (S or V). The climate anomaly values (A) can be stored in place of the actuals, which is just a re-centering of the values around the climatological average. L1 and L2 refer to the L1 and L2 norms, the distance metrics commonly referred to as the "city block" and "Euclidean" distances. The city block is the absolute value of a distance while the Euclidean distance is the square root of the squared distance.
 
 The partial sums can be accumulated over individual cases to produce statistics for a longer period without any loss of information because these sums are *sufficient* for resulting statistics such as RMSE, bias, correlation coefficient, and MAE (:ref:`Mood et al., 1974 <Mood-1974>`). Thus, the individual errors need not be stored, all of the information relevant to calculation of statistics are contained in the sums. As an example, the sum of all data points and the sum of all squared data points (or equivalently, the sample mean and sample variance) are *jointly sufficient* for estimates of the Gaussian distribution mean and variance.
 
@@ -741,7 +753,7 @@ Gradient Values
 
 Called "TOTAL", "FGBAR", "OGBAR", "MGBAR", "EGBAR", "S1", "S1_OG", "FGOG_RATIO", "FGMAG", "OGMAG", "MAG_RMSE", and "LAPLACE_RMSE" in GRAD output :numref:`table_GS_format_info_GRAD`
 
-These statistics are only computed by the Grid-Stat tool and require vectors. Here :math:`\nabla` is the gradient operator, which in this applications signifies the difference between adjacent grid points in both the grid-x and grid-y directions. TOTAL is the count of grid locations used in the calculations. The remaining measures are defined below:
+These statistics are only computed by the Grid-Stat tool and require vectors. Here :math:`\nabla` is the gradient operator, which in this application signifies the difference between adjacent grid points in both the grid-x and grid-y directions. TOTAL is the count of grid locations used in the calculations. The remaining measures are defined below:
 
 .. math::
   \text{FGBAR} = \text{Mean}|\nabla f| = \frac{1}{n} \sum_{i=1}^n | \nabla f_i|
@@ -891,7 +903,7 @@ The Brier score is the mean squared probability error. In MET, the Brier Score (
 
 .. math:: \text{BS} = \frac{1}{T} \sum_{i=1}^K [n_{i1} (1 - p_i)^2 + n_{i0} p_i^2]
 
-The equation you will most often see in references uses the individual probability forecasts ( :math:`\rho_{i}`) and the corresponding observations ( :math:`o_{i}`), and is given as :math:`\text{BS} = \frac{1}{T}\sum (p_i - o_i)^2`. This equation is equivalent when the midpoints of the binned probability values are used as the :math:`p_i` .
+The equation you will most often see in references uses the individual probability forecasts ( :math:`p_{i}`) and the corresponding observations ( :math:`o_{i}`), and is given as :math:`\text{BS} = \frac{1}{T}\sum (p_i - o_i)^2`. This equation is equivalent when the midpoints of the binned probability values are used as the :math:`p_i` .
 
 BS can be partitioned into three terms: (1) reliability, (2) resolution, and (3) uncertainty (:ref:`Murphy, 1987 <Murphy-1987>`).
 
@@ -933,7 +945,7 @@ Calibration
 
 Called "CALIBRATION" in PJC output :numref:`table_PS_format_info_PJC`
 
-Calibration is the conditional probability of an event given each probability forecast category (i.e. each row in the **nx2** contingency table). This set of measures is paired with refinement in the calibration-refinement factorization discussed in :ref:`Wilks, 2011 <Wilks-2011>`. A well-calibrated forecast will have calibration values that are near the forecast probability. For example, a 50% probability of precipitation should ideally have a calibration value of 0.5. If the calibration value is higher, then the probability has been underestimated, and vice versa.
+Calibration is the conditional probability of an event given each probability forecast category (i.e., each row in the **nx2** contingency table). This set of measures is paired with refinement in the calibration-refinement factorization discussed in :ref:`Wilks, 2011 <Wilks-2011>`. A well-calibrated forecast will have calibration values that are near the forecast probability. For example, a 50% probability of precipitation should ideally have a calibration value of 0.5. If the calibration value is higher, then the probability has been underestimated, and vice versa.
 
 .. math:: \text{Calibration}(i) = \frac{n_{i1}}{n_{1.}} = \text{probability}(o_1|p_i)
 
@@ -962,7 +974,7 @@ Base Rate
 
 Called "BASER" in PJC output :numref:`table_PS_format_info_PJC`
 
-This is the probability of an event for each forecast category :math:`p_i` (row), i.e. the conditional base rate. This set of measures is paired with likelihood in the likelihood-base rate factorization, see :ref:`Wilks, 2011 <Wilks-2011>` for further information. This measure is calculated for each row of the contingency table. Ideally, the event should become more frequent as the probability forecast increases.
+This is the probability of an event for each forecast category :math:`p_i` (row), i.e., the conditional base rate. This set of measures is paired with likelihood in the likelihood-base rate factorization, see :ref:`Wilks, 2011 <Wilks-2011>` for further information. This measure is calculated for each row of the contingency table. Ideally, the event should become more frequent as the probability forecast increases.
 
 .. math:: \text{Base Rate}(i) = \frac{n_{i1}}{n_{i.}} = \text{probability}(o_{i1})
 
@@ -977,7 +989,7 @@ The ideal forecast (i.e., one with perfect reliability) has conditional observed
 
 .. figure:: figure/appendixC-rel_diag.jpg
 
-            Example of Reliability Diagram
+  Example of Reliability Diagram
 
 Receiver Operating Characteristic
 ---------------------------------
@@ -992,7 +1004,7 @@ A ROC curve shows how well the forecast discriminates between two outcomes, so i
 
 .. figure:: figure/appendixC-roc_example.jpg
 
-            Example of ROC Curve
+  Example of ROC Curve
 
 Area Under the ROC Curve (AUC)
 ------------------------------
@@ -1013,7 +1025,7 @@ MET Verification Measures for Ensemble Forecasts
 RPS
 ---
 
-Called "RPS" in RPS output :numref:`table_ES_header_info_es_out_ECNT`
+Called "RPS" in RPS output :numref:`table_ES_header_info_es_out_RPS`
 
 While the above probabilistic verification measures utilize dichotomous observations, the Ranked Probability Score (RPS, :ref:`Epstein, 1969 <Epstein-1969>`, :ref:`Murphy, 1969 <Murphy-1969>`) is the only probabilistic verification measure for discrete multiple-category events available in MET. It is assumed that the categories are ordinal as nominal categorical variables can be collapsed into sequences of binary predictands, which can in turn be evaluated with the above measures for dichotomous variables (:ref:`Wilks, 2011 <Wilks-2011>`). The RPS is the multi-category extension of the Brier score (:ref:`Tödter and Ahrens, 2012 <Tödter-2012>`), and is a proper score (:ref:`Mason, 2008 <Mason-2008>`).
 
@@ -1022,11 +1034,11 @@ Let :math:`\text{J}` be the number of categories, then both the forecast, :math:
 :math:`F_m = \sum_{j=1}^m (f_j)` and :math:`O_m = \sum_{j=1}^m (o_j), m = 1,…,J`.
 
 
-To clarify, :math:`F_1 = f_1` is the first component of :math:`F_m`, :math:`F_2 = f_1+f_2`, etc., and :math:`F_J = 1`. Similarly, if :math:`o_j = 1` and :math:`i < j`, then :math:`O_i = 0` and when :math:`i >= j`, :math:`O_i = 1`, and of course, :math:`O_J = 1`. Finally, the RPS is defined to be:
+To clarify, :math:`F_1 = f_1` is the first component of :math:`F_m`, :math:`F_2 = f_1+f_2`, etc., and :math:`F_J = 1`. Similarly, if :math:`o_j = 1` and :math:`i < j`, then :math:`O_i = 0` and when :math:`i >= j`, :math:`O_i = 1`, and of course, :math:`O_J = 1`. Since :math:`F_J - O_J = 0`, the J-th term contributes nothing. Finally, the RPS is defined to be:
 
-.. math:: \text{RPS} = \sum_{m=1}^J (F_m - O_m)^2 = \sum_{m=1}^J BS_m,
+.. math:: \text{RPS} = \frac{1}{J - 1} \sum_{m=1}^{J - 1} (F_m - O_m)^2 = \frac{1}{J - 1} \sum_{m=1}^{J - 1} BS_m,
 
-where :math:`BS_m` is the Brier score for the m-th category (:ref:`Tödter and Ahrens, 2012 <Tödter-2012>`). Subsequently, the RPS lends itself to a decomposition into reliability, resolution and uncertainty components, noting that each component is aggregated over the different categories; these are written to the columns named "RPS_REL", "RPS_RES" and "RPS_UNC" in RPS output :numref:`table_ES_header_info_es_out_ECNT`.
+where :math:`BS_m` is the Brier score for the m-th cumulative category (:ref:`Tödter and Ahrens, 2012 <Tödter-2012>`). MET normalizes the RPS by :math:`\text{J} - 1`, where :math:`\text{J}` is the number of categories, so that it ranges from 0 to 1, as the Brier score does. When the RPS is computed from the ensemble member values and the forecast probability category thresholds, it also lends itself to a decomposition into reliability, resolution and uncertainty components. Each component is averaged over the categories in the same way, and they are written to the columns named "RPS_REL", "RPS_RES" and "RPS_UNC" in RPS output :numref:`table_ES_header_info_es_out_RPS`. These columns are reported as NA when the RPS is computed from pre-computed binned probabilities (**is_prob** = TRUE, as described in :numref:`ensemble-stat`) and when the Stat-Analysis tool aggregates RPS lines.
 
 CRPS
 ----
@@ -1041,7 +1053,7 @@ Closed form expressions for the CRPS are difficult to define when using data rat
 
 .. math:: \text{crps}_i (N( \mu, \sigma^2),y) = \sigma ( \frac{y - \mu}{\sigma} (2 \Phi (\frac{y - \mu}{\sigma}) -1) + 2 \phi (\frac{y - \mu}{\sigma}) - \frac{1}{\sqrt{\pi}})
 
-In this equation, the y represents the event threshold. The estimated mean and standard deviation of the ensemble forecasts ( :math:`\mu \text{ and } \sigma`) are used as the parameters of the normal distribution. The values of the normal distribution are represented by the probability density function (PDF) denoted by :math:`\Phi` and the cumulative distribution function (CDF), denoted in the above equation by :math:`\phi`.
+In this equation, y represents the observed value. The estimated mean and standard deviation of the ensemble forecasts ( :math:`\mu \text{ and } \sigma`) are used as the parameters of the normal distribution. The values of the normal distribution are represented by the probability density function (PDF) denoted by :math:`\phi` and the cumulative distribution function (CDF), denoted in the above equation by :math:`\Phi`.
 
 The overall CRPS is calculated as the average of the individual measures. In equation form:
 
@@ -1122,7 +1134,7 @@ The bias ratio (BIAS_RATIO) is computed when verifying an ensemble against gridd
 
   .. math:: \text{BIAS_RATIO} = \frac{ \text{ME}_{f >= o} }{ |\text{ME}_{f < o}| }
 
-A perfect forecast has ME = 0. Since BIAS_RATIO is computed as the high bias (ME_GE_OBS) divide by the absolute value of the low bias (ME_LT_OBS), a perfect forecast has BIAS_RATIO = 0/0, which is undefined. In practice, the high and low bias values are unlikely to be 0.
+A perfect forecast has ME = 0. Since BIAS_RATIO is computed as the high bias (ME_GE_OBS) divided by the absolute value of the low bias (ME_LT_OBS), a perfect forecast has BIAS_RATIO = 0/0, which is undefined. In practice, the high and low bias values are unlikely to be 0.
 
 The range for BIAS_RATIO is 0 to infinity. A score of 1 indicates that the high and low biases are equal. A score greater than 1 indicates that the high bias is larger than the magnitude of the low bias. A score less than 1 indicates the opposite behavior.
 
@@ -1131,7 +1143,7 @@ IGN
 
 Called "IGN" in ECNT output :numref:`table_ES_header_info_es_out_ECNT`
 
-The ignorance score (IGN) is the negative logarithm of a predictive probability density function (:ref:`Gneiting et al., 2005 <Gneiting-2005>`). In MET, the IGN is calculated based on a normal approximation to the forecast distribution (i.e. a normal pdf is fit to the forecast values). This approximation may not be valid, especially for discontinuous forecasts like precipitation, and also for very skewed forecasts. For a single normal distribution **N** with parameters :math:`\mu \text{ and } \sigma`, the ignorance score is
+The ignorance score (IGN) is the negative logarithm of a predictive probability density function (:ref:`Gneiting et al., 2005 <Gneiting-2005>`). In MET, the IGN is calculated based on a normal approximation to the forecast distribution (i.e., a normal pdf is fit to the forecast values). This approximation may not be valid, especially for discontinuous forecasts like precipitation, and also for very skewed forecasts. For a single normal distribution **N** with parameters :math:`\mu \text{ and } \sigma`, the ignorance score is
 
 .. math:: \text{ign} (N( \mu, \sigma),y) = \frac{1}{2} \ln (2 \pi \sigma^2 ) + \frac{(y - \mu)^2}{2\sigma^2}.
 
@@ -1149,7 +1161,7 @@ Observation Error Logarithmic Scoring Rules
 
 Called "IGN_CONV_OERR" and "IGN_CORR_OERR" in ECNT output :numref:`table_ES_header_info_es_out_ECNT`
 
-One approach that is used to take observation error into account in a summary measure is to add error to the forecast by a convolution with the observation model (e.g., :ref:`Anderson, 1996 <Andersen-1996>`; :ref:`Hamill, 2001 <Hamill-2001>`; :ref:`Saetra et. al., 2004 <Saetra-2004>`; :ref:`Bröcker and Smith, 2007 <Bröcker-2007>`; :ref:`Candille et al., 2007 <Candille-2007>`; :ref:`Candille and Talagrand, 2008 <Candille-2008>`; :ref:`Röpnack et al., 2013 <Röpnack-2013>`). Specifically, suppose :math:`y=x+w`, where :math:`y` is the observed value, :math:`x` is the true value, and :math:`w` is the error. Then, if :math:`f` is the density forecast for :math:`x` and :math:`\nu` is the observation model, then the implied density forecast for :math:`y` is given by the convolution:
+One approach that is used to take observation error into account in a summary measure is to add error to the forecast by a convolution with the observation model (e.g., :ref:`Anderson, 1996 <Andersen-1996>`; :ref:`Hamill, 2001 <Hamill-2001>`; :ref:`Saetra et al., 2004 <Saetra-2004>`; :ref:`Bröcker and Smith, 2007 <Bröcker-2007>`; :ref:`Candille et al., 2007 <Candille-2007>`; :ref:`Candille and Talagrand, 2008 <Candille-2008>`; :ref:`Röpnack et al., 2013 <Röpnack-2013>`). Specifically, suppose :math:`y=x+w`, where :math:`y` is the observed value, :math:`x` is the true value, and :math:`w` is the error. Then, if :math:`f` is the density forecast for :math:`x` and :math:`\nu` is the observation model, then the implied density forecast for :math:`y` is given by the convolution:
 
 .. math:: (f*\nu)(y) = \int\nu(y|x)f(x)dx
 
@@ -1163,7 +1175,7 @@ One approach that is used to take observation error into account in a summary me
 
   .. math:: \text{IGN_CONV_OERR} = s(f,y) = \frac{1}{2}\log(2 \pi (\sigma^2 + c^2)) + \frac{(y - \mu)^2}{2 (\sigma^2 + c^2)}
 
-Another approach to incorporation of observation uncertainty into a measure is the error-correction approach. The approach merely ensures that the scoring rule, :math:`s`, is unbiased for a scoring rule :math:`s_0` if they have the same expected value. :ref:`Ferro, 2017 <Ferro-2017>` gives the error-corrected ignorance scoring rule (which is also proposer when :math:`w\sim N(0,c^2)`) as
+Another approach to incorporation of observation uncertainty into a measure is the error-correction approach. The approach merely ensures that the scoring rule, :math:`s`, is unbiased for a scoring rule :math:`s_0` if they have the same expected value. :ref:`Ferro, 2017 <Ferro-2017>` gives the error-corrected ignorance scoring rule (which is also proper when :math:`w\sim N(0,c^2)`) as
 
 .. only:: latex
 
@@ -1262,19 +1274,19 @@ Uniform Fractions Skill Score
 
 Called "UFSS" in NBRCNT output :numref:`table_GS_format_info_NBRCNT`
 
-The Uniform Fractions Skill Score (UFSS) is a reference statistic for the Fractions Skill score based on a uniform distribution of the total observed events across the grid. UFSS represents the FSS that would be obtained at the grid scale from a forecast with a fraction/probability equal to the total observed event proportion at every point. The formula is :math:`UFSS = (1 + f_o)/2` (i.e., halfway between perfect skill and random forecast skill) where :math:`f_o` is the total observed event proportion (i.e. observation rate).
+The Uniform Fractions Skill Score (UFSS) is a reference statistic for the Fractions Skill score based on a uniform distribution of the total observed events across the grid. UFSS represents the FSS that would be obtained at the grid scale from a forecast with a fraction/probability equal to the total observed event proportion at every point. The formula is :math:`UFSS = (1 + f_o)/2` (i.e., halfway between perfect skill and random forecast skill) where :math:`f_o` is the total observed event proportion (i.e., observation rate).
 
 Forecast Rate
 -------------
 
-Called "F_rate" in NBRCNT output :numref:`table_GS_format_info_NBRCNT`
+Called "F_RATE" in NBRCNT output :numref:`table_GS_format_info_NBRCNT`
 
 The overall proportion of grid points with forecast events to total grid points in the domain. The forecast rate will match the observation rate in unbiased forecasts.
 
 Observation Rate
 ----------------
 
-Called "O_rate" in NBRCNT output :numref:`table_GS_format_info_NBRCNT`
+Called "O_RATE" in NBRCNT output :numref:`table_GS_format_info_NBRCNT`
 
 The overall proportion of grid points with observed events to total grid points in the domain. The forecast rate will match the observation rate in unbiased forecasts. This quantity is sometimes referred to as the base rate.
 
@@ -1330,9 +1342,9 @@ Unlike Baddeley's :math:`\Delta` metric, the MED is not a mathematical metric be
 
 .. math:: min \text{MED}(A,B) = min( \text{MED}(A,B),\text{MED}(B,A))
 
- max \text{MED}(A,B) = max( \text{MED}(A,B), \text{MED}(B,A))
+  max \text{MED}(A,B) = max( \text{MED}(A,B), \text{MED}(B,A))
 
- mean \text{MED}(A,B) = \frac{1}{2}(\text{MED}(A,B) + \text{MED}(B,A))
+  mean \text{MED}(A,B) = \frac{1}{2}(\text{MED}(A,B) + \text{MED}(B,A))
 
 From the distance map perspective, MED *(A,B)* is the average of the values in :numref:`grid-stat_fig4` (top right), and MED *(B,A)* is the average of the values in :numref:`grid-stat_fig4` (bottom left). Note that the average is only over the circular regions depicted in the figure.
 
@@ -1400,7 +1412,7 @@ Suppose now that we have a collection of *N* data points :math:`x_i \text{for } 
 
 .. math:: I = \lfloor (N - 1)t \rfloor
 
- \Delta = (N - 1)t - I
+  \Delta = (N - 1)t - I
 
 Then the value *p* of the percentile is
 

@@ -24,10 +24,6 @@ using namespace std;
 
 ////////////////////////////////////////////////////////////////////////
 
-const bool use_weighted_seeps = false;
-
-////////////////////////////////////////////////////////////////////////
-
 void parse_row_col(const char *col_name, int &r, int &c) {
    const char *ptr = (const char *) nullptr;
 
@@ -1610,7 +1606,6 @@ void write_seeps_row(StatHdrColumns &shc, const SeepsAggScore *seeps,
                      AsciiTable &stat_at, int &stat_row,
                      AsciiTable &txt_at, int &txt_row,
                      bool update_thresh) {
-   const char *method_name = "write_seeps_row() -> ";
 
    // SEEPS line type
    shc.set_line_type(stat_seeps_str);
@@ -1676,7 +1671,7 @@ void write_seeps_mpr_row(StatHdrColumns &shc, const PairDataPoint *pd_ptr,
    // Write a line for each matched pair
    for(int i=0; i<pd_ptr->n_obs; i++) {
 
-      if(i >= pd_ptr->seeps_mpr.size()) break;
+      if(i >= static_cast<int>(pd_ptr->seeps_mpr.size())) break;
       if(!pd_ptr->seeps_mpr[i] ||
          is_bad_data(pd_ptr->seeps_mpr[i]->score)) continue;
 
@@ -4201,12 +4196,12 @@ void write_seeps_cols(const SeepsAggScore *seeps,
 
    at.set_entry(r, c+0, seeps->n_obs);  // Total Number of Pairs
 
-   at.set_entry(r, c+1, seeps->s_odfl); // ODFL
-   at.set_entry(r, c+2, seeps->s_odfh); // ODFH
-   at.set_entry(r, c+3, seeps->s_olfd); // OLFD
-   at.set_entry(r, c+4, seeps->s_olfh); // OLFH
-   at.set_entry(r, c+5, seeps->s_ohfd); // OHFD
-   at.set_entry(r, c+6, seeps->s_ohfl); // OHFL
+   at.set_entry(r, c+1, seeps->c_odfl); // ODFL
+   at.set_entry(r, c+2, seeps->c_odfh); // ODFH
+   at.set_entry(r, c+3, seeps->c_olfd); // OLFD
+   at.set_entry(r, c+4, seeps->c_olfh); // OLFH
+   at.set_entry(r, c+5, seeps->c_ohfd); // OHFD
+   at.set_entry(r, c+6, seeps->c_ohfl); // OHFL
 
    at.set_entry(r, c+7, seeps->pf1);    // PF1
    at.set_entry(r, c+8, seeps->pf2);    // PF2
@@ -4216,15 +4211,11 @@ void write_seeps_cols(const SeepsAggScore *seeps,
    at.set_entry(r, c+11, seeps->pv2);   // PV2
    at.set_entry(r, c+12, seeps->pv3);   // PV3
 
-   at.set_entry(r, c+13, (use_weighted_seeps ?
-                          seeps->mean_fcst_wgt :
-                          seeps->mean_fcst)); // MEAN_FCST
-   at.set_entry(r, c+14, (use_weighted_seeps ?
-                          seeps->mean_obs_wgt :
-                          seeps->mean_obs));  // MEAN_OBS
-   at.set_entry(r, c+15, (use_weighted_seeps ?
-                          seeps->score_wgt:
-                          seeps->score));     // SEEPS
+   // MET #3465: Write the unweighted means and the station density
+   // weighted score, as requested by the UK Met Office
+   at.set_entry(r, c+13, seeps->mean_fcst);   // MEAN_FCST
+   at.set_entry(r, c+14, seeps->mean_obs);    // MEAN_OBS
+   at.set_entry(r, c+15, seeps->score_wgt);   // SEEPS
 
    return;
 }

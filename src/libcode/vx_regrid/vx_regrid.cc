@@ -12,9 +12,16 @@
 
 #include "vx_regrid.h"
 #include "interp_mthd.h"
+#include "interp_util.h"
 #include "GridTemplate.h"
 
 using namespace std;
+
+////////////////////////////////////////////////////////////////////////
+
+static void check_ugrid_regrid(const Grid &, const RegridInfo &);
+static DataPlane met_regrid_ugrid(const DataPlane &, const Grid &,
+                                  const Grid &, const RegridInfo &);
 
 ////////////////////////////////////////////////////////////////////////
 
@@ -22,6 +29,9 @@ DataPlane met_regrid(const DataPlane & in, const Grid & from_grid,
                      const Grid & to_grid, const RegridInfo & info) {
 
    DataPlane out;
+
+   // Check the regridding method for the unstructured grid
+   check_ugrid_regrid(from_grid, info);
 
    switch(info.method) {
       case InterpMthd::Min:
@@ -93,10 +103,16 @@ DataPlane met_regrid_generic(const DataPlane & from_data,
                              const Grid & from_grid,
                              const Grid & to_grid,
                              const RegridInfo & info) {
+
+   // The unstructured grid uses the closest faces, not the grid template
+   if(from_grid.is_ugrid()) {
+      return met_regrid_ugrid(from_data, from_grid, to_grid, info);
+   }
+
    DataPlane to_data;
 
 #pragma omp parallel default(none) \
-   shared(from_data, from_grid, to_grid, info, to_data) 
+   shared(from_data, from_grid, to_grid, info, to_data)
    {
 
 #pragma omp single
@@ -134,6 +150,79 @@ DataPlane met_regrid_generic(const DataPlane & from_data,
             }
 
             to_data.put(value, xt, yt);
+
+         } // for yt
+      } // for xt
+   } // End of omp parallel
+
+   return to_data;
+}
+
+////////////////////////////////////////////////////////////////////////
+//
+// Exit for regridding methods with no meaning on an unstructured grid.
+// The area-weighted methods are checked in check_ugrid_area_weighted().
+//
+////////////////////////////////////////////////////////////////////////
+
+static void check_ugrid_regrid(const Grid & from_grid, const RegridInfo & info) {
+
+   // AW_MEAN_CNTR is rejected with its own message
+   if(!from_grid.is_ugrid() || info.method == InterpMthd::AW_Mean_Cntr) return;
+
+   // Check the method against the list for regridding
+   InterpInfo regrid_info;
+   regrid_info.n_interp = 1;
+   regrid_info.method.add(interpmthd_to_string(info.method));
+   regrid_info.validate_ugrid(UGridInterpUse::Regrid, "check_ugrid_regrid() -> ");
+}
+
+////////////////////////////////////////////////////////////////////////
+//
+// Regrid from an unstructured grid using the N closest faces to each
+// to_grid point. Faces beyond ugrid_max_distance_km are excluded.
+//
+////////////////////////////////////////////////////////////////////////
+
+static DataPlane met_regrid_ugrid(const DataPlane & from_data,
+                                  const Grid & from_grid,
+                                  const Grid & to_grid,
+                                  const RegridInfo & info) {
+   DataPlane to_data;
+
+   // Set the size and timing info
+   to_data.set_size (to_grid.nx(), to_grid.ny());
+   to_data.set_times(from_data);
+
+   int n_points = ugrid_interp_n_points(info.width, info.shape, info.method);
+
+   mlog << Debug(3)
+        << "Regridding unstructured grid field using the "
+        << interpmthd_to_string(info.method) << "(" << n_points
+        << ") closest faces regridding method.\n";
+
+#pragma omp parallel default(none) \
+   shared(from_data, from_grid, to_grid, info, to_data, n_points)
+   {
+
+      // The closest faces of the current point (one per thread)
+      UGridNeighbors nbrs;
+
+#pragma omp for schedule(static) \
+                collapse(2)
+      for(int xt=0; xt<(to_grid.nx()); xt++) {
+         for(int yt=0; yt<(to_grid.ny()); yt++) {
+
+            double lat;
+            double lon;
+            to_grid.xy_to_latlon(xt, yt, lat, lon);
+
+            // The longitude is degrees west for both grids
+            from_grid.ugrid_closest_faces(lat, lon, n_points, nbrs);
+
+            to_data.put(interp_ugrid(from_data, nbrs, info.method,
+                                     n_points, info.vld_thresh),
+                        xt, yt);
 
          } // for yt
       } // for xt
@@ -302,8 +391,48 @@ static bool is_lat_row_grid(const Grid &grid) {
 
 ////////////////////////////////////////////////////////////////////////
 
-static double y_to_sin_lat(const Grid &grid, double x, double y) {
-   double lat, lon;
+static double y_to_sin_lat(const Grid &grid, bool gaussian,
+                           double x, double y) {
+   double lat;
+   double lon;
+
+   // Gaussian rows exist only at integer y, so interpolate the latitude between adjacent rows
+   if(gaussian) {
+      double ny = grid.ny();
+
+      // Beyond the outermost row boundary, which is the pole
+      if(y <= -0.5)     return -1.0;
+      if(y >= ny - 0.5) return  1.0;
+
+      double xi = nint(x);
+
+      // Inside the outer half row, interpolate between the outermost row and the pole
+      if(y < 0.0 || y > ny - 1.0) {
+         double y_row    = (y < 0.0 ?   0.0 : ny - 1.0);
+         double lat_pole = (y < 0.0 ? -90.0 : 90.0);
+         double f        = 2.0*fabs(y - y_row);
+
+         grid.xy_to_latlon(xi, y_row, lat, lon);
+         lat = (1.0 - f)*lat + f*lat_pole;
+
+         return sind(max(-90.0, min(90.0, lat)));
+      }
+
+      // Between two rows, so interpolate the latitude
+      double y0 = floor(y);
+      double y1 = min(y0 + 1.0, ny - 1.0);
+      double f  = y - y0;
+
+      double lat0;
+      double lat1;
+      grid.xy_to_latlon(xi, y0, lat0, lon);
+      grid.xy_to_latlon(xi, y1, lat1, lon);
+
+      lat = (1.0 - f)*lat0 + f*lat1;
+
+      return sind(max(-90.0, min(90.0, lat)));
+   }
+
    grid.xy_to_latlon(x, y, lat, lon);
    return sind(max(-90.0, min(90.0, lat)));
 }
@@ -316,8 +445,11 @@ static void aw_mean_lat_weights(const Grid &to_grid, double x_to,
                                 vector<double> &w) {
    static const double min_width = 1.0e-10;
 
-   double s1 = y_to_sin_lat(to_grid, x_to, y_min);
-   double s2 = y_to_sin_lat(to_grid, x_to, y_max);
+   // Gaussian row boundaries are handled separately
+   bool to_gaussian = (to_grid.info().g != nullptr);
+
+   double s1 = y_to_sin_lat(to_grid, to_gaussian, x_to, y_min);
+   double s2 = y_to_sin_lat(to_grid, to_gaussian, x_to, y_max);
    double s_lo = min(s1, s2);
    double s_hi = max(s1, s2);
 
@@ -325,10 +457,41 @@ static void aw_mean_lat_weights(const Grid &to_grid, double x_to,
    if(s_hi - s_lo < min_width) return;
 
    for(int k=0; k<n; k++) {
-      double b1 = y_to_sin_lat(to_grid, x_to, i[k] - 0.5);
-      double b2 = y_to_sin_lat(to_grid, x_to, i[k] + 0.5);
+      double b1 = y_to_sin_lat(to_grid, to_gaussian, x_to, i[k] - 0.5);
+      double b2 = y_to_sin_lat(to_grid, to_gaussian, x_to, i[k] + 0.5);
       double overlap = min(s_hi, max(b1, b2)) - max(s_lo, min(b1, b2));
       w[k] = max(0.0, overlap) / (s_hi - s_lo);
+   }
+}
+
+////////////////////////////////////////////////////////////////////////
+//
+// The area-weighted regridding from an unstructured grid requires the
+// face area. AW_MEAN_CNTR is not supported since it finds the extent of
+// each grid box from the neighboring grid indices, which are not the
+// neighboring faces of an unstructured grid.
+//
+////////////////////////////////////////////////////////////////////////
+
+static void check_ugrid_area_weighted(const Grid & from_grid, const RegridInfo & info) {
+   const char *method_name = "check_ugrid_area_weighted() -> ";
+
+   if(!from_grid.is_ugrid()) return;
+
+   if(info.method == InterpMthd::AW_Mean_Cntr) {
+      mlog << Error << "\n" << method_name
+           << "the \"" << interpmthd_aw_mean_cntr_str << "\" regridding method "
+           << "is not supported from the unstructured grid. Use \""
+           << interpmthd_aw_mean_str << "\" instead.\n\n";
+      exit(1);
+   }
+
+   if(!from_grid.ugrid_has_face_area()) {
+      mlog << Error << "\n" << method_name
+           << "the \"" << interpmthd_to_string(info.method) << "\" regridding "
+           << "method requires the face area of the unstructured grid. "
+           << "Define \"area_face\" in \"ugrid_metadata_map\".\n\n";
+      exit(1);
    }
 }
 
@@ -338,6 +501,8 @@ DataPlane met_regrid_area_weighted(const DataPlane & from_data,
                                    const Grid & from_grid,
                                    const Grid & to_grid,
                                    const RegridInfo & info) {
+
+   check_ugrid_area_weighted(from_grid, info);
 
    //
    //  The interpolation width and shape do not apply here.  The output
@@ -442,7 +607,8 @@ DataPlane met_regrid_area_weighted(const DataPlane & from_data,
                n_xt = aw_mean_overlap(x_min, x_max, to_grid.nx(), xt, xw);
                n_yt = aw_mean_overlap(y_min, y_max, to_grid.ny(), yt, yw);
                if(lat_rows && n_yt > 1) {
-                  aw_mean_lat_weights(to_grid, x_to, y_min, y_max, n_yt, yt, yw);
+                  aw_mean_lat_weights(to_grid, x_to, y_min, y_max,
+                                      n_yt, yt, yw);
                }
             }
 
@@ -475,7 +641,7 @@ DataPlane met_regrid_area_weighted(const DataPlane & from_data,
 
       // Loop over the to grid to compute the area weighted average
 #pragma omp for schedule(static)
-      for(int n=0; n<to_data_sum.size(); n++) {
+      for(int n=0; n<static_cast<int>(to_data_sum.size()); n++) {
 
          int xt;
          int yt;

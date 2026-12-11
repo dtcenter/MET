@@ -71,7 +71,7 @@ void PointStatConfInfo::clear() {
    obtype_as_group_val_flag = false;
    mask_area_map.clear();
    mask_sid_map.clear();
-   point_weight_flag = PointWeightType::None;
+   point_weight_info.clear();
    tmp_dir.clear();
    output_prefix.clear();
    version.clear();
@@ -154,8 +154,8 @@ void PointStatConfInfo::process_config(GrdFileType ftype) {
    // Conf: model
    model = parse_conf_string(&conf, conf_key_model);
 
-   // Conf: point_weight_flag
-   point_weight_flag = parse_conf_point_weight_flag(&conf);
+   // Conf: point_weight_info
+   point_weight_info = parse_conf_point_weight(&conf);
 
    // Conf: tmp_dir
    tmp_dir = parse_conf_tmp_dir(&conf);
@@ -225,10 +225,23 @@ void PointStatConfInfo::process_config(GrdFileType ftype) {
 
       // Process the options for this verification task
       vx_opt[i].process_config(ftype, i_fdict, i_odict);
+
+      // Store the point weighting settings for this verification task
+      vx_opt[i].point_weight_info = point_weight_info;
    }
 
    // Summarize output flags across all verification tasks
    process_flags();
+
+   // MET #3465: SEEPS always uses "kde_ref_angle", ignoring "point_weight_flag".
+   if(output_flag[i_seeps] != STATOutputType::None &&
+      point_weight_info.get_kde_ref_angle() <= 0.0) {
+      mlog << Error << "\nPointStatConfInfo::process_config() -> "
+           << "The \"" << conf_key_kde_ref_angle << "\" value ("
+           << point_weight_info.get_kde_ref_angle() << ") must be greater "
+           << "than 0 when the SEEPS line type is requested.\n\n";
+      exit(1);
+   }
 
    // If VL1L2, VAL1L2, or VCNT is requested, set the uv_index.
    // When processing vectors, need to make sure the message types,
@@ -490,6 +503,77 @@ void PointStatConfInfo::process_masks(const Grid &grid) {
 
 ////////////////////////////////////////////////////////////////////////
 
+void PointStatConfInfo::check_ugrid_sfc_interp(const PointStatVxOpt &p_vx_opt) const {
+   const char *method_name = "PointStatConfInfo::check_ugrid_sfc_interp() -> ";
+   const SurfaceInfo &sfc_info = p_vx_opt.vx_pd.sfc_info;
+
+   if(sfc_info.need_topo() &&
+      sfc_info.topo_interp_mthd != InterpMthd::Nearest) {
+      mlog << Error << "\n" << method_name
+           << "the \"" << interpmthd_to_string(sfc_info.topo_interp_mthd)
+           << "\" interpolation method for \"" << conf_key_topo_mask
+           << "." << conf_key_interp << "\" is not supported for the "
+           << "unstructured grid. Set it to " << interpmthd_nearest_str
+           << ".\n\n";
+      exit(1);
+   }
+
+   if(sfc_info.land_flag || sfc_info.topo_flag) {
+      for(int j=0; j<p_vx_opt.interp_info.n_interp; j++) {
+         if(string_to_interpmthd(p_vx_opt.interp_info.method[j].c_str())
+            != InterpMthd::Nearest) {
+            mlog << Error << "\n" << method_name
+                 << "only the " << interpmthd_nearest_str << " interpolation "
+                 << "method is supported with \"" << conf_key_land_mask
+                 << "\" or \"" << conf_key_topo_mask << "\" enabled for "
+                 << "the unstructured grid, not \""
+                 << p_vx_opt.interp_info.method[j] << "\".\n\n";
+            exit(1);
+         }
+      }
+   }
+
+   return;
+}
+
+////////////////////////////////////////////////////////////////////////
+//
+// Check the interpolation methods when verifying on the unstructured grid.
+//
+////////////////////////////////////////////////////////////////////////
+
+void PointStatConfInfo::check_ugrid_interp() const {
+
+   for(int i=0; i<n_vx; i++) {
+      vx_opt[i].interp_info.validate_ugrid(UGridInterpUse::Point,
+         "PointStatConfInfo::check_ugrid_interp() -> ");
+   }
+
+   return;
+}
+
+////////////////////////////////////////////////////////////////////////
+//
+// The surface interpolation (land/sea and topography masks) uses the
+// grid template which supports only the nearest neighbor for the
+// unstructured grid.
+//
+////////////////////////////////////////////////////////////////////////
+
+void PointStatConfInfo::check_ugrid_geog() {
+
+   for(int i=0; i<n_vx; i++) {
+      if(vx_opt[i].vx_pd.sfc_info.need_topo()) {
+         parse_conf_topo_mask_interp(&conf, vx_opt[i].vx_pd.sfc_info);
+      }
+      check_ugrid_sfc_interp(vx_opt[i]);
+   }
+
+   return;
+}
+
+////////////////////////////////////////////////////////////////////////
+
 void PointStatConfInfo::process_geog(const Grid &grid,
                                      const char *fcst_file) {
    const string method_name = "PointStatConfInfo::process_geog() -> ";
@@ -518,6 +602,9 @@ void PointStatConfInfo::process_geog(const Grid &grid,
 
    // Check for no work to do
    if(!land && !topo) return;
+
+   // Check the surface interpolation before reading the geography data
+   if(grid.is_ugrid()) check_ugrid_geog();
 
    mlog << Debug(2)
         << "Processing geography data.\n";
@@ -775,6 +862,7 @@ void PointStatVxOpt::clear() {
 
    // Initialize values
    vx_pd.clear();
+   point_weight_info.clear();
 
    beg_ds = end_ds = bad_data_int;
 

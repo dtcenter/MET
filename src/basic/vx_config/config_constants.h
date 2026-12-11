@@ -283,6 +283,16 @@ struct BootInfo {
 // Struct to store interpolation information
 //
 
+//
+// Use of the interpolation methods for the unstructured grid
+//
+
+enum class UGridInterpUse {
+   Point,     // Interpolation to the point observations (Point-Stat)
+   Smoothing, // Smoothing of the gridded fields (Grid-Stat)
+   Regrid     // Regridding from the unstructured grid
+};
+
 struct InterpInfo {
    FieldType   field;      // How to apply interpolation options
    double      vld_thresh; // Valid data interpolation threshold
@@ -298,6 +308,9 @@ struct InterpInfo {
    InterpInfo &operator=(const InterpInfo &a) noexcept; // SonarQube findings
    void clear();
    void validate(); // Ensure that width and method are accordant
+
+   // Exit for methods not supported on an unstructured grid
+   void validate_ugrid(UGridInterpUse use, const char *caller) const;
 
    friend bool operator==(const InterpInfo &lhs, const InterpInfo &rhs) {
       return(lhs.field      == rhs.field      &&
@@ -551,17 +564,6 @@ enum class GridWeightType {
 ////////////////////////////////////////////////////////////////////////
 
 //
-// Enumeration for point_weight_flag configuration parameter
-//
-
-enum class PointWeightType {
-   None, // Apply no point weighting
-   SID   // Apply station ID weighting
-};
-
-////////////////////////////////////////////////////////////////////////
-
-//
 // Enumeration for grid_decomp_flag configuration parameter
 //
 
@@ -634,7 +636,6 @@ struct PowerSpectrumInfo {
    MissingDataType missing_flag;
    double          missing_value;
    double          vld_thresh;
-   bool            skip;
 
    PowerSpectrumInfo() { clear(); }
    ~PowerSpectrumInfo() { clear(); }
@@ -789,6 +790,9 @@ static const char conf_key_cov_thresh[]        = "cov_thresh";
 static const char conf_key_ps_plot_flag[]      = "ps_plot_flag";
 static const char conf_key_nc_pairs_flag[]     = "nc_pairs_flag";
 static const char conf_key_grid_weight_flag[]  = "grid_weight_flag";
+static const char conf_key_point_weight_flag[] = "point_weight_flag";
+static const char conf_key_kde_ref_angle[]     = "kde_ref_angle";
+static const char conf_key_write_weights[]     = "write_weights";
 static const char conf_key_duplicate_flag[]    = "duplicate_flag";
 static const char conf_key_obs_summary[]       = "obs_summary";
 static const char conf_key_percentile[]        = "obs_perc_value";
@@ -919,8 +923,7 @@ static const char conf_key_msl_agl_conversion_msl_to_agl[]  = "msl_agl_conversio
 // Point-Stat specific parameter key names
 //
 
-static const char conf_key_hira[]               = "hira";
-static const char conf_key_point_weight_flag[]  = "point_weight_flag";
+static const char conf_key_hira[] = "hira";
 
 //
 // Pair-Stat specific parameter key names
@@ -1386,6 +1389,7 @@ static const char conf_key_landfall[]                 = "landfall";
 static const char conf_key_landfall_beg[]             = "landfall_beg";
 static const char conf_key_landfall_end[]             = "landfall_end";
 static const char conf_key_event_equal[]              = "event_equal";
+static const char conf_key_event_equal_lead[]         = "event_equal_lead";
 static const char conf_key_out_init_mask[]            = "out_init_mask";
 static const char conf_key_out_valid_mask[]           = "out_valid_mask";
 static const char conf_key_filter[]                   = "filter";
@@ -1507,6 +1511,7 @@ static const char conf_val_area_cntr[] = "AREA_CNTR";
 
 // Point weight flag values
 static const char conf_val_sid[]     = "SID";
+static const char conf_val_kde[]     = "KDE";
 
 // Duplicate flag values
 static const char conf_val_unique[] = "UNIQUE";

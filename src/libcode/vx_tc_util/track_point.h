@@ -274,6 +274,7 @@ class TrackPoint {
       bool set(const ATCFTrackLine &, bool check_dup = false);
       void set_wind(int, const QuadInfo &);
       bool has(const ATCFTrackLine &) const;
+      bool has(unixtime valid, int lead, const std::string &line) const;
       bool is_match(const ATCFTrackLine &) const;
       void clear_diag_value();
       void add_diag_value(double);

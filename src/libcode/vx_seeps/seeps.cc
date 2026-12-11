@@ -64,11 +64,18 @@ void release_seeps_climo() {
 
 ////////////////////////////////////////////////////////////////////////
 
-SeepsClimoGrid *get_seeps_climo_grid(int month, const ConcatString &seeps_grid_climo_name, int hour) {
+//
+// Unlike the point climatology, which holds both 00 and 12 UTC records and
+// selects between them by hour, the gridded climatology file defines only the
+// 00 UTC fields. There is therefore no hour to select, and the cache below is
+// keyed by month alone.
+//
+
+SeepsClimoGrid *get_seeps_climo_grid(int month, const ConcatString &seeps_grid_climo_name) {
 
    if (seeps_climo_grid_map_00.count(month) == 0) {
       seeps_climo_grid_map_00[month] =
-         std::make_unique<SeepsClimoGrid>(month, hour, seeps_grid_climo_name);
+         std::make_unique<SeepsClimoGrid>(month, seeps_grid_climo_name);
    }
 
    return seeps_climo_grid_map_00[month].get();
@@ -76,9 +83,9 @@ SeepsClimoGrid *get_seeps_climo_grid(int month, const ConcatString &seeps_grid_c
 
 ////////////////////////////////////////////////////////////////////////
 
-void release_seeps_climo_grid(int month, int hour) {
+void release_seeps_climo_grid() {
 
-   seeps_climo_grid_map_00.erase(month);
+   seeps_climo_grid_map_00.clear();
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -90,6 +97,22 @@ double weighted_average(double v1, double w1, double v2, double w2) {
 }
 
 ////////////////////////////////////////////////////////////////////////
+//
+// Map a precipitation amount to its SEEPS category using the
+// climatological light and heavy thresholds:
+//   0 = dry, 1 = light, 2 = heavy
+//
+// The two comparisons are summed rather than chained so that the result
+// is identical to the previous expression for every input, including any
+// case where t1 and t2 are not in ascending order.
+//
+////////////////////////////////////////////////////////////////////////
+
+static int seeps_category(double p, double t1, double t2) {
+   return (p > t1 ? 1 : 0) + (p > t2 ? 1 : 0);
+}
+
+////////////////////////////////////////////////////////////////////////
 
 void SeepsAggScore::clear() {
 
@@ -98,13 +121,27 @@ void SeepsAggScore::clear() {
    // f{d|l|h} : fcsts in {dry(0)|light(1)|heavy(2)} category
 
    n_obs = 0;
-   c_odfl = c_odfh = c_olfd = c_olfh = c_ohfd = c_ohfl = 0;
-   s_odfl = s_odfh = s_olfd = s_olfh = s_ohfd = s_ohfl = 0.0;
-   pv1 = pv2 = pv3 = 0.0;
-   pf1 = pf2 = pf3 = 0.0;
-   mean_fcst = mean_fcst_wgt = bad_data_double;
-   mean_obs  = mean_obs_wgt  = bad_data_double;
-   score     = score_wgt     = bad_data_double;
+
+   c_odfl = 0;
+   c_odfh = 0;
+   c_olfd = 0;
+   c_olfh = 0;
+   c_ohfd = 0;
+   c_ohfl = 0;
+
+   pv1 = 0.0;
+   pv2 = 0.0;
+   pv3 = 0.0;
+
+   pf1 = 0.0;
+   pf2 = 0.0;
+   pf3 = 0.0;
+
+   mean_fcst = bad_data_double;
+   mean_obs  = bad_data_double;
+
+   score     = bad_data_double;
+   score_wgt = bad_data_double;
 
 }
 
@@ -130,17 +167,9 @@ SeepsAggScore & SeepsAggScore::operator+=(const SeepsAggScore &c) {
    c_olfh += c.c_olfh;
    c_ohfd += c.c_ohfd;
    c_ohfl += c.c_ohfl;
-   
-   // Compute weighted averages
-   s_odfl = weighted_average(s_odfl, w1, c.s_odfl, w2);
-   s_odfh = weighted_average(s_odfh, w1, c.s_odfh, w2);
-   s_olfd = weighted_average(s_olfd, w1, c.s_olfd, w2);
-   s_olfh = weighted_average(s_olfh, w1, c.s_olfh, w2);
-   s_ohfd = weighted_average(s_ohfd, w1, c.s_ohfd, w2);
-   s_ohfl = weighted_average(s_ohfl, w1, c.s_ohfl, w2);
    mlog << Debug(9) << method_name
-        << "s_odfl, o_odfh => "
-        << s_odfl << " " << s_odfh << "\n";
+        << "c_odfl, c_odfh => "
+        << c_odfl << " " << c_odfh << "\n";
 
    pv1 = weighted_average(pv1, w1, c.pv1, w2);
    pv2 = weighted_average(pv2, w1, c.pv2, w2);
@@ -150,11 +179,8 @@ SeepsAggScore & SeepsAggScore::operator+=(const SeepsAggScore &c) {
    pf2 = weighted_average(pf2, w1, c.pf2, w2);
    pf3 = weighted_average(pf3, w1, c.pf3, w2);
 
-   mean_fcst     = weighted_average(mean_fcst,     w1, c.mean_fcst,     w2);
-   mean_fcst_wgt = weighted_average(mean_fcst_wgt, w1, c.mean_fcst_wgt, w2);
-
-   mean_obs     = weighted_average(mean_obs,     w1, c.mean_obs,     w2);
-   mean_obs_wgt = weighted_average(mean_obs_wgt, w1, c.mean_obs_wgt, w2);
+   mean_fcst = weighted_average(mean_fcst, w1, c.mean_fcst, w2);
+   mean_obs  = weighted_average(mean_obs,  w1, c.mean_obs,  w2);
 
    score     = weighted_average(score,     w1, c.score,     w2);
    score_wgt = weighted_average(score_wgt, w1, c.score_wgt, w2);
@@ -163,11 +189,33 @@ SeepsAggScore & SeepsAggScore::operator+=(const SeepsAggScore &c) {
 }
 
 ////////////////////////////////////////////////////////////////////////
+//
+// Increment the count (c_*) for the off-diagonal
+// forecast/observation category of a SEEPS pair.
+// Return false for pairs on the diagonal or with invalid categories.
+//
+////////////////////////////////////////////////////////////////////////
 
-SeepsClimoBase::SeepsClimoBase(const ConcatString &seeps_climo_name) : climo_file_name{seeps_climo_name} {
+bool SeepsAggScore::inc_category(int fcst_cat, int obs_cat) {
+   bool status = true;
+
+   if     (fcst_cat == 0 && obs_cat == 1) c_olfd++;
+   else if(fcst_cat == 0 && obs_cat == 2) c_ohfd++;
+   else if(fcst_cat == 1 && obs_cat == 0) c_odfl++;
+   else if(fcst_cat == 1 && obs_cat == 2) c_ohfl++;
+   else if(fcst_cat == 2 && obs_cat == 0) c_odfh++;
+   else if(fcst_cat == 2 && obs_cat == 1) c_olfh++;
+   else status = false;
+
+   return status;
+}
+
+////////////////////////////////////////////////////////////////////////
+
+SeepsClimoBase::SeepsClimoBase(const ConcatString &seeps_climo_name) :
+   climo_file_name{seeps_climo_name} {
 
    SeepsClimoBase::clear();
-   seeps_ready = false;
 
 }
 
@@ -267,7 +315,7 @@ void SeepsClimo::clear() {
 
 std::unique_ptr<SeepsClimoRecord> SeepsClimo::create_climo_record(
       int sid, double lat, double lon, double elv,
-      double *p1, double *p2, double *t1, double *t2, double *scores) {
+      const SeepsClimoBuffers &buf) {
    int offset;
    auto record = std::make_unique<SeepsClimoRecord>();
    const char *method_name = "SeepsClimo::create_climo_record() -> ";
@@ -283,10 +331,10 @@ std::unique_ptr<SeepsClimoRecord> SeepsClimo::create_climo_record(
            << "\n";
    }
    for (int idx=0; idx<SEEPS_MONTH; idx++) {
-      record->p1[idx] = p1[idx];
-      record->p2[idx] = p2[idx];
-      record->t1[idx] = t1[idx];
-      record->t2[idx] = t2[idx];
+      record->p1[idx] = buf.p1[idx];
+      record->p2[idx] = buf.p2[idx];
+      record->t1[idx] = buf.t1[idx];
+      record->t2[idx] = buf.t2[idx];
 
       if (standalone_debug_seeps && SAMPLE_STATION_ID == sid) {
          cout << method_name
@@ -296,7 +344,7 @@ std::unique_ptr<SeepsClimoRecord> SeepsClimo::create_climo_record(
       }
       for (int idx_m=0; idx_m<SEEPS_MATRIX_SIZE; idx_m++) {
          offset = idx*SEEPS_MATRIX_SIZE + idx_m;
-         record->scores[idx][idx_m] = scores[offset];
+         record->scores[idx][idx_m] = buf.scores[offset];
          if (standalone_debug_seeps && SAMPLE_STATION_ID == sid) {
             cout << method_name
                  << str_format(" %.3f", record->scores[idx][idx_m]);
@@ -315,7 +363,7 @@ std::unique_ptr<SeepsRecord> SeepsClimo::get_record(int sid, int month, int hour
    const char *method_name = "SeepsClimo::get_record() -> ";
 
    if (is_seeps_ready()) {
-      SeepsClimoRecord *climo_record = nullptr;
+      const SeepsClimoRecord *climo_record = nullptr;
       std::map<int,std::unique_ptr<SeepsClimoRecord>>::iterator it;
       if (hour < 6 || hour >= 18) {
          it = seeps_score_00_map.find(sid);
@@ -327,7 +375,16 @@ std::unique_ptr<SeepsRecord> SeepsClimo::get_record(int sid, int month, int hour
       }
       if (nullptr != climo_record) {
          double p1 = climo_record->p1[month-1];
-         if (check_seeps_p1_thresh(p1)) {
+         double t1 = climo_record->t1[month-1];
+         double t2 = climo_record->t2[month-1];
+
+         // MET #3642: Skip stations with missing climatology values
+         if (is_bad_data(p1) || is_bad_data(t1) || is_bad_data(t2)) {
+            mlog << Debug(7) << method_name
+                 << "skipped for missing climatology p1=" << p1
+                 << ", t1=" << t1 << ", t2=" << t2 << "\n";
+         }
+         else if (check_seeps_p1_thresh(p1)) {
             record = std::make_unique<SeepsRecord>();
             record->sid = climo_record->sid;
             record->lat = climo_record->lat;
@@ -351,7 +408,7 @@ std::unique_ptr<SeepsRecord> SeepsClimo::get_record(int sid, int month, int hour
                      << record->scores[idx] << "\n";
             }
          }
-         else if (!is_eq(p1, bad_data_double)) {
+         else {
             increase_filtered_count();
             mlog << Debug(7) << method_name
                  << "filtered by threshold p1="
@@ -385,8 +442,8 @@ double SeepsClimo::get_seeps_category(int sid, double p_fcst, double p_obs,
 
    if (nullptr != record) {
       // Determine location in contingency table
-      int ic = (p_obs>record->t1)+(p_obs>record->t2);
-      int jc = (p_fcst>record->t1)+(p_fcst>record->t2);
+      int ic = seeps_category(p_obs,  record->t1, record->t2);
+      int jc = seeps_category(p_fcst, record->t1, record->t2);
 
       score = record->scores[(jc*3)+ic];
       mlog << Debug(9) << method_name
@@ -418,8 +475,8 @@ std::unique_ptr<SeepsScore> SeepsClimo::get_seeps_score(int sid, double p_fcst, 
            << score->t1 << " " << score->t2
            << "\n";
       
-      score->obs_cat = (p_obs>record->t1)+(p_obs>record->t2);
-      score->fcst_cat = (p_fcst>record->t1)+(p_fcst>record->t2);
+      score->obs_cat  = seeps_category(p_obs,  record->t1, record->t2);
+      score->fcst_cat = seeps_category(p_fcst, record->t1, record->t2);
       score->s_idx = (score->fcst_cat*3)+score->obs_cat;
       score->score = record->scores[score->s_idx];
       mlog << Debug(9) << method_name
@@ -435,8 +492,6 @@ std::unique_ptr<SeepsScore> SeepsClimo::get_seeps_score(int sid, double p_fcst, 
 ////////////////////////////////////////////////////////////////////////
 
 void SeepsClimo::print_all() {
-   const char *method_name = "SeepsClimo::print_all() -> ";
-
    cout << "\n";
    cout << "===============  00Z  ===============\n";
    cout << "  sid\tlat\tlon\telv\n";
@@ -459,7 +514,7 @@ void SeepsClimo::print_all() {
 
 ////////////////////////////////////////////////////////////////////////
 
-void SeepsClimo::print_record(SeepsClimoRecord *record, bool with_header) {
+void SeepsClimo::print_record(const SeepsClimoRecord *record, bool with_header) const {
    if (with_header) {
       cout << "  sid\tlat\tlon\telv\n";
       cout << "\tmonth\tp1\tp2\tt1\tt2\tscores (3 by 3 matrix)\n";
@@ -469,8 +524,8 @@ void SeepsClimo::print_record(SeepsClimoRecord *record, bool with_header) {
    for (int idx=0; idx<SEEPS_MONTH; idx++) {
       cout << "\t" << (idx+1) << "\t" << record->p1[idx] << "\t" << record->p2[idx]
            << "\t" << record->t1[idx] << "\t" << record->t2[idx];
-      for (int idx2=0; idx2<SEEPS_MATRIX_SIZE; idx2++) {
-         cout << "\t" << record->scores[idx][idx2];
+      for (double month_score : record->scores[idx]) {
+         cout << "\t" << month_score;
       }
       cout << "\n";
    }
@@ -478,14 +533,14 @@ void SeepsClimo::print_record(SeepsClimoRecord *record, bool with_header) {
 
 ////////////////////////////////////////////////////////////////////////
 
-void SeepsClimo::print_record(SeepsRecord *record, bool with_header) {
+void SeepsClimo::print_record(const SeepsRecord *record, bool with_header) const {
    if (with_header) cout << "  sid\tlat\tlon\telv\tp1\tp2\tt1\tt2\tscores (3 by 3 matrix)\n";
 
    cout << "  " << record->sid << "\t" << record->lat << "\t" << record->lon
         << "\t" << record->elv << "\t" << record->p1 << "\t" << record->p2
         << "\t" << record->t1 << "\t" << record->t2;
-   for (int idx=0; idx<SEEPS_MATRIX_SIZE; idx++) {
-      cout << "\t" << record->scores[idx];
+   for (double matrix_score : record->scores) {
+      cout << "\t" << matrix_score;
    }
    cout << " for month " << record->month << "\n";
 }
@@ -497,16 +552,16 @@ void SeepsClimo::read_seeps_climo_grid(const ConcatString &filename) {
    const char *method_name = "SeepsClimo::read_seeps_climo_grid() -> ";
 
    try {
-      double p1_00_buf[SEEPS_MONTH];
-      double p2_00_buf[SEEPS_MONTH];
-      double t1_00_buf[SEEPS_MONTH];
-      double t2_00_buf[SEEPS_MONTH];
-      double p1_12_buf[SEEPS_MONTH];
-      double p2_12_buf[SEEPS_MONTH];
-      double t1_12_buf[SEEPS_MONTH];
-      double t2_12_buf[SEEPS_MONTH];
-      double matrix_00_buf[SEEPS_MONTH*SEEPS_MATRIX_SIZE];
-      double matrix_12_buf[SEEPS_MONTH*SEEPS_MATRIX_SIZE];
+      std::array<double,SEEPS_MONTH> p1_00_buf;
+      std::array<double,SEEPS_MONTH> p2_00_buf;
+      std::array<double,SEEPS_MONTH> t1_00_buf;
+      std::array<double,SEEPS_MONTH> t2_00_buf;
+      std::array<double,SEEPS_MONTH> p1_12_buf;
+      std::array<double,SEEPS_MONTH> p2_12_buf;
+      std::array<double,SEEPS_MONTH> t1_12_buf;
+      std::array<double,SEEPS_MONTH> t2_12_buf;
+      std::array<double,SEEPS_MONTH*SEEPS_MATRIX_SIZE> matrix_00_buf;
+      std::array<double,SEEPS_MONTH*SEEPS_MATRIX_SIZE> matrix_12_buf;
       std::unique_ptr<netCDF::NcFile> nc_file = open_ncfile(filename.c_str());
       SeepsClimo::clear();
 
@@ -642,9 +697,11 @@ void SeepsClimo::read_seeps_climo_grid(const ConcatString &filename) {
             }
          }
          rec_00 = create_climo_record(sid, lat_array[idx], lon_array[idx], elv_array[idx],
-                                      p1_00_buf, p2_00_buf, t1_00_buf, t2_00_buf, matrix_00_buf);
+                                      {p1_00_buf.data(), p2_00_buf.data(), t1_00_buf.data(),
+                                       t2_00_buf.data(), matrix_00_buf.data()});
          rec_12 = create_climo_record(sid, lat_array[idx], lon_array[idx], elv_array[idx],
-                                      p1_12_buf, p2_12_buf, t1_12_buf, t2_12_buf, matrix_12_buf);
+                                      {p1_12_buf.data(), p2_12_buf.data(), t1_12_buf.data(),
+                                       t2_12_buf.data(), matrix_12_buf.data()});
          seeps_score_00_map[sid] = std::move(rec_00);
          seeps_score_12_map[sid] = std::move(rec_12);
       }
@@ -672,8 +729,8 @@ void SeepsClimo::read_seeps_climo_grid(const ConcatString &filename) {
 
 ////////////////////////////////////////////////////////////////////////
 
-SeepsClimoGrid::SeepsClimoGrid(int month, int hour, const ConcatString &seeps_climo_name)
-   : month{month}, hour{hour}, SeepsClimoBase{seeps_climo_name}
+SeepsClimoGrid::SeepsClimoGrid(int month, const ConcatString &seeps_climo_name)
+   : SeepsClimoBase{seeps_climo_name}, month{month}
 {
    SeepsClimoGrid::clear();
 
@@ -719,27 +776,35 @@ std::unique_ptr<SeepsScore> SeepsClimoGrid::get_record(int ix, int iy,
    std::unique_ptr<SeepsScore> seeps_record;
    const char *method_name = "SeepsClimoGrid::get_record() -> ";
 
-   if (!is_eq(p_fcst, -9999.0) && !is_eq(p_obs, -9999.0)) {
+   if (!is_bad_data(p_fcst) && !is_bad_data(p_obs)) {
       int offset = iy * nx + ix;
       double p1 = p1_buf[offset];
+      double t1 = t1_buf[offset];
+      double t2 = t2_buf[offset];
 
-      if (check_seeps_p1_thresh(p1)) {
+      // MET #3642: Skip grid points with missing climatology values
+      if (is_bad_data(p1) || is_bad_data(t1) || is_bad_data(t2)) {
+         mlog << Debug(7) << method_name
+              << "skipped for missing climatology p1=" << p1
+              << ", t1=" << t1 << ", t2=" << t2 << "\n";
+      }
+      else if (check_seeps_p1_thresh(p1)) {
          // Determine location in contingency table
-         int ic = (p_obs>t1_buf[offset])+(p_obs>t2_buf[offset]);
-         int jc = (p_fcst>t1_buf[offset])+(p_fcst>t2_buf[offset]);
+         int ic = seeps_category(p_obs,  t1, t2);
+         int jc = seeps_category(p_fcst, t1, t2);
          double score = get_seeps_score(offset, ic, jc);
 
          seeps_record = std::make_unique<SeepsScore>();
          seeps_record->obs_cat = ic;
          seeps_record->fcst_cat = jc;
          seeps_record->s_idx = (jc*3)+ic;
-         seeps_record->p1 = p1_buf[offset];
+         seeps_record->p1 = p1;
          seeps_record->p2 = p2_buf[offset];
-         seeps_record->t1 = t1_buf[offset];
-         seeps_record->t2 = t2_buf[offset];
+         seeps_record->t1 = t1;
+         seeps_record->t2 = t2;
          seeps_record->score = score;
       }
-      else if (~is_eq(p1, bad_data_double)) {
+      else {
          increase_filtered_count();
          mlog << Debug(7) << method_name
               << " filtered by threshold p1="
@@ -795,7 +860,8 @@ void SeepsClimoGrid::read_seeps_climo_grid(const ConcatString &filename) {
 
    try {
       std::unique_ptr<netCDF::NcFile> nc_file = open_ncfile(filename.c_str());
-      // dimensions: month = 12;
+
+      // Require the latitude and longitude dimensions
       if (!has_dim(nc_file.get(), dim_name_lat) || !has_dim(nc_file.get(), dim_name_lon)) {
          mlog << Error << "\n" << method_name
               << "\"" << filename << "\" is not valid SEEPS climo file\n\n";
@@ -827,8 +893,8 @@ void SeepsClimoGrid::read_seeps_climo_grid(const ConcatString &filename) {
       s_ohfd_buf.resize(nx*ny);
       s_ohfl_buf.resize(nx*ny);
 
-      LongArray curs;   // = { month-1, 0, 0 };
-      LongArray dims;   // = { 1, ny, nx };
+      LongArray curs;
+      LongArray dims;
       NcVar var_p1_00  = get_nc_var(nc_file.get(), var_name_p1_00);
       NcVar var_p2_00  = get_nc_var(nc_file.get(), var_name_p2_00);
       NcVar var_t1_00  = get_nc_var(nc_file.get(), var_name_t1_00);

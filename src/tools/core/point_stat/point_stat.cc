@@ -1,6 +1,6 @@
 // *=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*
 // ** Copyright UCAR (c) 1992 - 2026
-// ** University Corporation for Atmospheric Research led(UCAR)
+// ** University Corporation for Atmospheric Research (UCAR)
 // ** National Center for Atmospheric Research (NCAR)
 // ** Research Applications Lab (RAL)
 // ** P.O.Box 3000, Boulder, Colorado, 80307-3000, USA
@@ -109,7 +109,8 @@
 //   057    10/14/24  Halley Gotway  MET #2279 Add point_weight_flag option.
 //   058    10/15/24  Halley Gotway  MET #2893 Write individual pair OBTYPE.
 //   069    09/11/25  Halley Gotway  MET #3174 Orographic corrections.
-//   070    01/27/26  Halley Gotway  MET #3298 Add the FULL grid, if needed
+//   070    01/27/26  Halley Gotway  MET #3298 Add the FULL grid, if needed.
+//   071    05/12/26  Halley Gotway  MET #3335 Add point_weight_flag = KDE option.
 //
 ////////////////////////////////////////////////////////////////////////
 
@@ -180,6 +181,9 @@ static void finish_txt_files();
 
 static void clean_up();
 
+static const UGridNeighbors *find_ugrid_nbrs(double, double, int, UGridNeighbors &);
+static HorzInterpInfo hira_horz_interp_info(int, int);
+
 static void usage(int exit_code=1);
 static void set_point_obs(const StringArray &);
 static void set_ncfile(const StringArray &);
@@ -202,15 +206,13 @@ int met_main(int argc, char *argv[]) {
    process_fcst_climo_files();
 
    // Process each observation netCDF file
-   for(i=0; i<obs_file.n(); i++) {
-      process_obs_file(i);
-   }
+   for(i=0; i<obs_file.n(); i++) process_obs_file(i);
 
    // Process observation summaries and point weights
    for(i=0; i<conf_info.get_n_vx(); i++) {
       conf_info.vx_opt[i].vx_pd.calc_obs_summary();
       conf_info.vx_opt[i].vx_pd.print_obs_summary();
-      conf_info.vx_opt[i].vx_pd.set_point_weight(conf_info.point_weight_flag);
+      conf_info.vx_opt[i].vx_pd.set_point_weight(conf_info.vx_opt[i].point_weight_info);
    }
 
    // Compute the scores and write them out
@@ -340,6 +342,7 @@ static void process_command_line(int argc, char **argv) {
       else {
          mlog << Error << "\n" << method_name
               << conf_key_ugrid_dataset << " is not defined at the configuration file.\n\n";
+         exit(1);
       }
 #else
       ugrid_compile_error(method_name);
@@ -375,6 +378,9 @@ static void setup_first_pass(const DataPlane &dp, const Grid &data_grid) {
    grid = parse_vx_grid(conf_info.vx_opt[0].vx_pd.fcst_info->regrid(),
                         &data_grid, &data_grid);
 
+   // Check the interpolation methods if verifying on the unstructured grid
+   if(grid.is_ugrid()) conf_info.check_ugrid_interp();
+
    // Process the masks
    conf_info.process_masks(grid);
 
@@ -406,6 +412,20 @@ static void setup_txt_files() {
 
    // Create output file names for the stat file and optional text files
    build_outfile_name(fcst_valid_ut, fcst_lead_sec, "", base_name);
+
+   // Store the output point weight file information for each task,
+   // using the forecast name and level to make the file names unique
+   vector<string> vx_names;
+   for(int i=0; i<conf_info.get_n_vx(); i++) {
+      const VarInfo *info = conf_info.vx_opt[i].vx_pd.fcst_info.get();
+      vx_names.push_back(info ? info->name_attr().string() + "_" +
+                                info->level_attr().string() : "");
+   }
+   vector<string> vx_tags = build_point_weight_file_tags(vx_names);
+   for(int i=0; i<conf_info.get_n_vx(); i++) {
+      conf_info.vx_opt[i].point_weight_info.set_weight_file_prefix(
+         base_name.string() + "_" + vx_tags[i]);
+   }
 
    /////////////////////////////////////////////////////////////////////
    //
@@ -792,7 +812,7 @@ static void process_obs_file(int i_nc) {
 #ifdef WITH_PYTHON
    MetPythonPointDataFile met_point_file;
    if (use_python) {
-      int offset = python_command.find("=");
+      size_t offset = python_command.find("=");
       if (offset == std::string::npos) {
          mlog << Error << "\n" << method_name
               << "trouble parsing the python command " << python_command << ".\n\n";
@@ -964,10 +984,17 @@ static void process_obs_file(int i_nc) {
             if(conf_info.vx_opt[j].vx_pd.fcst_dpa.n_planes() == 0) continue;
 
             // Attempt to add the observation to the conf_info.vx_pd object
-            conf_info.vx_opt[j].vx_pd.add_point_obs(
-                    hdr_arr, hdr_typ_str.c_str(), hdr_sid_str.c_str(),
-                    hdr_ut, obs_qty_str.c_str(), obs_arr,
-                    grid, var_name.c_str());
+            if(conf_info.vx_opt[j].vx_pd.add_point_obs(
+                  hdr_arr, hdr_typ_str.c_str(), hdr_sid_str.c_str(),
+                  hdr_ut, obs_qty_str.c_str(), obs_arr,
+                  grid, var_name.c_str())) {
+
+               // Update point weight station id locations for this task
+               if(conf_info.vx_opt[j].point_weight_info.need_sid()) {
+                  conf_info.vx_opt[j].point_weight_info.add_sid(
+                     hdr_sid_str, hdr_arr[0], hdr_arr[1]);
+               }
+            }
          }
 
          met_point_obs->set_grib_code_or_var_index(obs_arr, org_grib_code);
@@ -1156,7 +1183,8 @@ static void process_scores() {
 
                // Write out the SEEPS lines
                if(conf_info.vx_opt[i_vx].output_flag[i_seeps] != STATOutputType::None) {
-                  compute_aggregated_seeps(pd_ptr, &pd_ptr->seeps_agg);
+                  compute_aggregated_seeps(pd_ptr, &pd_ptr->seeps_agg,
+                     conf_info.vx_opt[i_vx].point_weight_info.get_kde_ref_angle());
                   write_seeps_row(shc, &pd_ptr->seeps_agg,
                      conf_info.vx_opt[i_vx].output_flag[i_seeps],
                      stat_at, i_stat_row,
@@ -1860,21 +1888,26 @@ static void do_pct(const PointStatVxOpt &vx_opt, const PairDataPoint *pd_ptr) {
 
 static void do_hira_ens(int i_vx, const PairDataPoint *pd_ptr) {
    PairDataEnsemble hira_pd;
-   int lvl_abv;
-   int lvl_blw;
    NumArray f_ens;
 
    // Set flag for specific humidity
    bool spfh_flag = conf_info.vx_opt[i_vx].vx_pd.fcst_info->is_specific_humidity() &&
                     conf_info.vx_opt[i_vx].vx_pd.obs_info->is_specific_humidity();
+   const LevelType lvl_typ = conf_info.vx_opt[i_vx].vx_pd.fcst_info->level().type();
 
    shc.set_interp_mthd(InterpMthd::Nbrhd,
                        conf_info.vx_opt[i_vx].hira_info.shape);
+
+   // Closest faces for an unstructured grid
+   UGridNeighbors ugrid_nbrs;
 
    // Loop over the HiRA widths
    for(int i=0; i<conf_info.vx_opt[i_vx].hira_info.width.n(); i++) {
 
       shc.set_interp_wdth(conf_info.vx_opt[i_vx].hira_info.width[i]);
+
+      // HiRA neighborhood interpolation options
+      HorzInterpInfo horz = hira_horz_interp_info(i_vx, conf_info.vx_opt[i_vx].hira_info.width[i]);
 
       // Determine the number of points in the area
       GridTemplateFactory gtf;
@@ -1897,18 +1930,16 @@ static void do_hira_ens(int i_vx, const PairDataPoint *pd_ptr) {
       // Process each observation point
       for(int j=0; j<pd_ptr->n_obs; j++) {
 
-         // Determine the forecast level values
-         find_vert_lvl(conf_info.vx_opt[i_vx].vx_pd.fcst_dpa,
-                       pd_ptr->lvl_na[j], lvl_blw, lvl_abv);
+         // For an unstructured grid, find the closest faces
+         horz.ugrid_nbrs = find_ugrid_nbrs(
+            pd_ptr->lat_na[j], pd_ptr->lon_na[j], gt->size(), ugrid_nbrs);
 
-         // Get the nearby forecast values
+         // Get the nearby forecast values at the observation level
          get_interp_points(conf_info.vx_opt[i_vx].vx_pd.fcst_dpa,
-            pd_ptr->x_na[j], pd_ptr->y_na[j],
-            InterpMthd::Nbrhd, conf_info.vx_opt[i_vx].hira_info.width[i],
-            conf_info.vx_opt[i_vx].hira_info.shape, grid.wrap_lon(),
-            conf_info.vx_opt[i_vx].hira_info.vld_thresh, spfh_flag,
-            conf_info.vx_opt[i_vx].vx_pd.fcst_info->level().type(),
-            pd_ptr->lvl_na[j], lvl_blw, lvl_abv, f_ens);
+            pd_ptr->x_na[j], pd_ptr->y_na[j], horz,
+            make_vert_interp_info(conf_info.vx_opt[i_vx].vx_pd.fcst_dpa,
+                                  spfh_flag, lvl_typ, pd_ptr->lvl_na[j]),
+            f_ens);
 
          // Check for values
          if(f_ens.n() == 0) continue;
@@ -2048,8 +2079,6 @@ static void do_hira_ens(int i_vx, const PairDataPoint *pd_ptr) {
 
 static void do_hira_prob(int i_vx, const PairDataPoint *pd_ptr) {
    PairDataPoint hira_pd;
-   int lvl_abv;
-   int lvl_blw;
    double f_cov;
    double ocmn_cov;
    NumArray ocmn_cov_na;
@@ -2061,9 +2090,13 @@ static void do_hira_prob(int i_vx, const PairDataPoint *pd_ptr) {
                     conf_info.vx_opt[i_vx].vx_pd.obs_info->is_specific_humidity();
    //bool precip_flag = conf_info.vx_opt[i_vx].vx_pd.fcst_info->is_precipitation() &&
    //                   conf_info.vx_opt[i_vx].vx_pd.obs_info->is_precipitation();
+   const LevelType lvl_typ = conf_info.vx_opt[i_vx].vx_pd.fcst_info->level().type();
 
    shc.set_interp_mthd(InterpMthd::Nbrhd,
                        conf_info.vx_opt[i_vx].hira_info.shape);
+
+   // Closest faces for an unstructured grid
+   UGridNeighbors ugrid_nbrs;
 
    // Loop over categorical thresholds and HiRA widths
    for(int i=0; i<conf_info.vx_opt[i_vx].fcat_ta.n(); i++) {
@@ -2075,6 +2108,14 @@ static void do_hira_prob(int i_vx, const PairDataPoint *pd_ptr) {
       for(int j=0; j<conf_info.vx_opt[i_vx].hira_info.width.n(); j++) {
 
          shc.set_interp_wdth(conf_info.vx_opt[i_vx].hira_info.width[j]);
+
+         // HiRA neighborhood interpolation options
+         HorzInterpInfo horz = hira_horz_interp_info(i_vx, conf_info.vx_opt[i_vx].hira_info.width[j]);
+         horz.cat_thresh = &cat_thresh;
+
+         // Number of closest faces for an unstructured grid
+         int ugrid_n = ugrid_interp_n_points(conf_info.vx_opt[i_vx].hira_info.width[j],
+                                             conf_info.vx_opt[i_vx].hira_info.shape);
 
          // Initialize
          hira_pd.clear();
@@ -2089,18 +2130,16 @@ static void do_hira_prob(int i_vx, const PairDataPoint *pd_ptr) {
             ClimoPntInfo cpi(pd_ptr->fcmn_na[k], pd_ptr->fcsd_na[k],
                              pd_ptr->ocmn_na[k], pd_ptr->ocsd_na[k]);
 
+            // For an unstructured grid, find the closest faces
+            horz.ugrid_nbrs = find_ugrid_nbrs(
+               pd_ptr->lat_na[k], pd_ptr->lon_na[k], ugrid_n, ugrid_nbrs);
+
             // Compute the fractional coverage forecast value using the
             // observation level value
-            find_vert_lvl(conf_info.vx_opt[i_vx].vx_pd.fcst_dpa,
-                          pd_ptr->lvl_na[k], lvl_blw, lvl_abv);
-
             f_cov = compute_interp(conf_info.vx_opt[i_vx].vx_pd.fcst_dpa,
-                       pd_ptr->x_na[k], pd_ptr->y_na[k], pd_ptr->o_na[k], &cpi,
-                       InterpMthd::Nbrhd, conf_info.vx_opt[i_vx].hira_info.width[j],
-                       conf_info.vx_opt[i_vx].hira_info.shape, grid.wrap_lon(),
-                       conf_info.vx_opt[i_vx].hira_info.vld_thresh, spfh_flag,
-                       conf_info.vx_opt[i_vx].vx_pd.fcst_info->level().type(),
-                       pd_ptr->lvl_na[k], lvl_blw, lvl_abv, &cat_thresh);
+                       pd_ptr->x_na[k], pd_ptr->y_na[k], pd_ptr->o_na[k], &cpi, horz,
+                       make_vert_interp_info(conf_info.vx_opt[i_vx].vx_pd.fcst_dpa,
+                                             spfh_flag, lvl_typ, pd_ptr->lvl_na[k]));
 
             // Check for bad data
             if(is_bad_data(f_cov)) continue;
@@ -2110,16 +2149,10 @@ static void do_hira_prob(int i_vx, const PairDataPoint *pd_ptr) {
             if(conf_info.vx_opt[i_vx].vx_pd.ocmn_dpa.n_planes() > 0) {
 
                // Interpolate to the observation level
-               find_vert_lvl(conf_info.vx_opt[i_vx].vx_pd.ocmn_dpa,
-                             pd_ptr->lvl_na[k], lvl_blw, lvl_abv);
-
                ocmn_cov = compute_interp(conf_info.vx_opt[i_vx].vx_pd.ocmn_dpa,
-                             pd_ptr->x_na[k], pd_ptr->y_na[k], pd_ptr->o_na[k], &cpi,
-                             InterpMthd::Nbrhd, conf_info.vx_opt[i_vx].hira_info.width[j],
-                             conf_info.vx_opt[i_vx].hira_info.shape, grid.wrap_lon(),
-                             conf_info.vx_opt[i_vx].hira_info.vld_thresh, spfh_flag,
-                             conf_info.vx_opt[i_vx].vx_pd.fcst_info->level().type(),
-                             pd_ptr->lvl_na[k], lvl_blw, lvl_abv, &cat_thresh);
+                             pd_ptr->x_na[k], pd_ptr->y_na[k], pd_ptr->o_na[k], &cpi, horz,
+                             make_vert_interp_info(conf_info.vx_opt[i_vx].vx_pd.ocmn_dpa,
+                                                   spfh_flag, lvl_typ, pd_ptr->lvl_na[k]));
 
                // Check for bad data
                if(is_bad_data(ocmn_cov)) continue;
@@ -2236,6 +2269,11 @@ static void do_hira_prob(int i_vx, const PairDataPoint *pd_ptr) {
 
 static void finish_txt_files() {
 
+   // Write the point weight file for each task
+   for(int i=0; i<conf_info.get_n_vx(); i++) {
+      conf_info.vx_opt[i].point_weight_info.write_weights();
+   }
+
    // Write out the contents of the STAT AsciiTable and
    // close the STAT output files
    if(stat_out) {
@@ -2256,6 +2294,36 @@ static void finish_txt_files() {
    }
 
    return;
+}
+
+////////////////////////////////////////////////////////////////////////
+//
+// For an unstructured grid, find the n closest faces of the matched
+// pair location (lon in degrees east) and return a pointer to them.
+// Return nullptr for other grids, which use the grid template.
+//
+////////////////////////////////////////////////////////////////////////
+
+static const UGridNeighbors *find_ugrid_nbrs(double lat, double lon, int n,
+                                             UGridNeighbors &nbrs) {
+   return grid.ugrid_closest_faces(lat, -1.0*lon, n, nbrs) ? &nbrs : nullptr;
+}
+
+////////////////////////////////////////////////////////////////////////
+//
+// Horizontal interpolation options for the HiRA neighborhood of the
+// requested width.
+//
+////////////////////////////////////////////////////////////////////////
+
+static HorzInterpInfo hira_horz_interp_info(int i_vx, int width) {
+   HorzInterpInfo horz;
+   horz.method     = InterpMthd::Nbrhd;
+   horz.width      = width;
+   horz.shape      = conf_info.vx_opt[i_vx].hira_info.shape;
+   horz.wrap_lon   = grid.wrap_lon();
+   horz.vld_thresh = conf_info.vx_opt[i_vx].hira_info.vld_thresh;
+   return horz;
 }
 
 ////////////////////////////////////////////////////////////////////////

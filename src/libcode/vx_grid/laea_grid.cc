@@ -123,8 +123,6 @@ LaeaGrid::LaeaGrid(const LaeaNetcdfData & nc, Key)
 
 {
 
-const char * method_name = "LaeaGrid::LaeaGrid(const LaeaNetcdfData &) -> ";
-
 double u, v, lat, lon;
 const double tol = 1.0e-5;
 
@@ -354,7 +352,7 @@ else {
 
 sum = uv_closedpolyline_area(u, v, 4);
 
-sum *= earth_radius_km*earth_radius_km;
+// MET #3541 the LAEA affine is built from dx_km and dy_km, so this is already km^2
 
 return sum;
 

@@ -388,8 +388,17 @@ if ( ! read_single_text_line(ldf) )  { clear();  return 0; }
    //
    //  parse the line
    //
+   //  MET #3580 Construct the delimiter regex only when the
+   //  delimiter changes, since this is called for every line
+   //
 
-regex del(Delimiter);
+static thread_local string del_str;
+static thread_local regex del;
+
+if ( del_str.empty() || del_str != Delimiter )  {
+   del = regex(Delimiter);
+   del_str = Delimiter;
+}
 
    //
    // Create a regex_token_iterator to split the string
@@ -684,7 +693,14 @@ LineDataFile::~LineDataFile()
 
 {
 
-close();
+try { close(); }
+catch(...) {
+   //  a destructor must not propagate exceptions.  fputs is used
+   //  rather than mlog or cerr because neither is guaranteed not
+   //  to throw, which would defeat the purpose of this catch.
+   fputs("\nWARNING: LineDataFile::~LineDataFile() -> "
+         "ignoring exception thrown during cleanup\n\n", stderr);
+}
 
 }
 
@@ -903,7 +919,7 @@ if ( ok() ) {
 
 }
 
-return 1;
+return status;
 
 }
 
@@ -983,7 +999,14 @@ LineDataFiles::~LineDataFiles()
 
 {
 
-clear();
+try { clear(); }
+catch(...) {
+   //  a destructor must not propagate exceptions.  fputs is used
+   //  rather than mlog or cerr because neither is guaranteed not
+   //  to throw, which would defeat the purpose of this catch.
+   fputs("\nWARNING: LineDataFiles::~LineDataFiles() -> "
+         "ignoring exception thrown during cleanup\n\n", stderr);
+}
 
 }
 
@@ -1199,15 +1222,23 @@ if ( CurFileNumber < 0 )  open();
 
 int status = CurLDF >> a;
 
-   // Check read status
+   // MET #2698 skip to the next file until a line is read
 
-if ( !status && !CurLDF.ok() )  {
+while ( !status )  {
+
+   // Report a file that ended before its last line
+   if ( CurLDF.ok() )  {
+      mlog << Debug(2) << "Stopped reading file " << CurFileNumber + 1
+           << " of " << Filenames.size() << " at unreadable line "
+           << CurLDF.last_line_number() + 1 << ": "
+           << Filenames[CurFileNumber] << "\n";
+   }
+
+   // Check for the last file
+   if ( CurFileNumber + 1 >= static_cast<int>(Filenames.size()) )  return 0;
 
    // Increment the file index
    CurFileNumber++;
-
-   // Check for the last file
-   if ( CurFileNumber == Filenames.size() )  return 0;
 
    // Open the next file
    CurLDF.close();
@@ -1227,7 +1258,7 @@ if ( !status && !CurLDF.ok() )  {
    // Read the next line
    status = CurLDF >> a;
 
-} // end if
+} // end while
 
 return status;
 
@@ -1251,7 +1282,7 @@ ostream & operator<<(ostream & out, const DataLine & L)
 
 if ( L.n_items() == 0 )  return out;
 
-int j;
+size_t j;
 
 for (j = 0; j < L.Items.size(); j++) {
     out << L.Items[j];
@@ -1278,7 +1309,7 @@ Logger & operator<<(Logger & lgr, const DataLine & L)
 
 if ( L.n_items() == 0 )  return lgr;
 
-for (int j = 0; j < L.Items.size(); j++) {
+for (size_t j = 0; j < L.Items.size(); j++) {
     lgr << L.Items[j];
     if (j < (L.Items.size() - 1))
         lgr << ' ';
