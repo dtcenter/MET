@@ -55,8 +55,11 @@ verification use and compiler language:
   NCEPLIBS-g2c versions through 2.3.0 decode GRIB2 fields with CCSDS
   compression at 17 to 24 bits per value incorrectly
   (`NCEPLIBS-g2c#617 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues/617>`_).
-  The compile_MET_all.sh script patches the library to correct this, but a
-  separately installed GRIB2C library is not patched.
+  The upstream fix,
+  `NCEPLIBS-g2c#633 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/pull/633>`_,
+  is not yet in a release. Until it is, the compile_MET_all.sh script patches
+  the library to correct this, but a separately installed GRIB2C library is
+  not patched.
 * `Python <https://docs.python.org/3/>`_ Libraries,
   if compiling support for Python embedding
 * `ecKit <https://github.com/ecmwf/eckit>`_
