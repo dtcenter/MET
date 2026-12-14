@@ -21,7 +21,9 @@ target_link_libraries(modis_regrid PRIVATE
     vx_math
     vx_nc_util
     vx_util
-    MET::hdf4
+    # MET::hdfeos brings in MET::hdf4 after libhdfeos, which needs it. Do not
+    # also list MET::hdf4 here: CMake would keep that earlier position, and
+    # GNU ld then drops libmfhdf before libhdfeos asks for it.
     MET::hdfeos
     MET::netcdf
 )
