@@ -1,0 +1,8 @@
+add_subdirectory(core)
+add_subdirectory(other)
+if(MET_ENABLE_TC_UTILS)
+  add_subdirectory(tc_utils)
+endif()
+if(MET_DEVELOPMENT)
+  add_subdirectory(dev_utils)
+endif()
