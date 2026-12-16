@@ -9,6 +9,14 @@ When applicable, release notes are followed by the GitHub issue number which des
 enhancement, or new feature (`MET GitHub issues <https://github.com/dtcenter/MET/issues>`_).
 Important issues are listed **in bold** for emphasis.
 
+MET Version 13.0.0 Release Notes (YYYYMMDD)
+-------------------------------------------
+
+  .. dropdown:: Repository, build, and test
+
+     * Add instructions for installing MET using Conda to the User's Guide
+       (`#3296 <https://github.com/dtcenter/MET/issues/3296>`_).
+
 MET Version 13.0.0-rc2 Release Notes (20261211)
 -----------------------------------------------
 
