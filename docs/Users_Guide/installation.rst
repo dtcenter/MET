@@ -105,20 +105,34 @@ if desired, all
 of the external library dependencies required for running the system on various
 platforms. There are some required environment variables that need to be set
 before running the script and some optional environment variables, both of
-which are described below. The script relies on a **tar_files.tgz** file, which
+which are described below. The script relies on a bundle of tar files, which
 contains all of the required and optional library packages for MET but not
 MET itself. A separate command will be used to pull down the latest version of
-MET in **tar_files.tgz**
-format from GitHub, which the script will then install.
+MET in **.tar.gz** format from GitHub, which the script will then install.
+
+The library versions that MET requires change from one release to the next, so
+a separate bundle is provided for each MET version. Use the bundle that matches
+the version of MET being installed:
+
+* For an official MET release or a release candidate (rcN), download
+  **tar_files.met-vX.Y.tgz**, where X.Y is the major and minor version of MET
+  (e.g., **tar_files.met-v13.0.tgz** for MET 13.0.0, its release candidates,
+  and its bugfix releases).
+* For a beta version of MET (betaN) or the *develop* branch, download `tar_files.met-base-develop.tgz <https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.met-base-develop.tgz>`_,
+  which contains the libraries the development version requires.
+
+Do not use the unversioned **tar_files.tgz** bundle. It is not updated for
+each release and may contain library versions that are not compatible with
+this version of MET.
 
 To begin, create and change to a directory where the latest version of MET will be
 installed. Assuming that the following guidance uses “/d1” as the parent directory,
 a suggested format is a path to a “met” directory, followed by the version number
 subdirectory (e.g., /d1/met/13.0.0).
 Next, download the
-`compile_MET_all.sh <https://raw.githubusercontent.com/dtcenter/MET/HEAD/internal/scripts/installation/compile_MET_all.sh>`_
+`compile_MET_all.sh <https://raw.githubusercontent.com/dtcenter/MET/main_v13.0/internal/scripts/installation/compile_MET_all.sh>`_
 script and
-`tar_files.tgz <https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.tgz>`_
+`tar_files.met-v13.0.tgz <https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.met-v13.0.tgz>`_
 file and place both of these files in the
 new directory. These files are available either
 through using the hyperlinks provided or by entering the following commands in
@@ -126,14 +140,14 @@ the terminal while in the directory MET will be installed in:
 
 .. code-block:: ini
 
-  wget https://raw.githubusercontent.com/dtcenter/MET/HEAD/internal/scripts/installation/compile_MET_all.sh
-  wget https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.tgz
+  wget https://raw.githubusercontent.com/dtcenter/MET/main_v13.0/internal/scripts/installation/compile_MET_all.sh
+  wget https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.met-v13.0.tgz
 
 The tar files will need to be extracted in the MET installation directory:
 
 .. code-block:: ini
 
-  tar -zxf tar_files.tgz
+  tar -zxf tar_files.met-v13.0.tgz
 
 To make the compilation script into an executable, change the permissions to the following:
 
@@ -178,7 +192,7 @@ environment variables is in an environment configuration file
 configuration file to start with (**install_met_env.generic_gnu**),
 as well as the environment configuration files used on HPCs at NCAR and NOAA,
 can be found in the `MET GitHub repository <https://github.com/dtcenter/MET>`_ in the
-`scripts/installation/config <https://github.com/dtcenter/MET/tree/HEAD/internal/scripts/installation/config>`_
+`scripts/installation/config <https://github.com/dtcenter/MET/tree/main_v13.0/internal/scripts/installation/config>`_
 directory.
 
 .. note:: Starting with MET-12.0.0, C++17 is the default C++ standard for MET due to the requirements of its dependent libraries. However, MET itself only makes use of C++11 features.
@@ -202,7 +216,7 @@ Environment Variable Descriptions
   **TEST_BASE** – Format is */d1/met/13.0.0*. This is the MET
   installation directory that was created
   at the beginning of :numref:`compile_script_install` and contains the
-  **compile_MET_all.sh** script, **tar_files.tgz**,
+  **compile_MET_all.sh** script, **tar_files.met-v13.0.tgz**,
   and the *tar_files* directory from the untar command.
 
   **COMPILER** – Format is *compiler_version* (e.g., gnu_8.3.0). For the GNU family of compilers,
