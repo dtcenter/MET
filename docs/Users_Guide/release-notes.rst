@@ -16,6 +16,10 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
      * Add instructions for installing MET using Conda to the User's Guide
        (`#3296 <https://github.com/dtcenter/MET/issues/3296>`_).
+     * Update the installation instructions to download the dependency bundle that matches the MET version being installed
+       (`#3402 <https://github.com/dtcenter/MET/issues/3402>`_).
+     * Link the GRIB2 code tables referenced in the configuration options chapter and remove links to the empty documentation index
+       (`#3421 <https://github.com/dtcenter/MET/issues/3421>`_).
 
 MET Version 13.0.0-rc2 Release Notes (20261211)
 -----------------------------------------------
