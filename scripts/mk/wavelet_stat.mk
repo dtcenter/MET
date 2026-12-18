@@ -4,7 +4,7 @@
 ########################################################################
 
 
-WAVELET_STAT_EXEC = ${CORE_DIR}/wavelet_stat/wavelet_stat
+WAVELET_STAT_EXEC = $(call met_exec,${CORE_DIR}/wavelet_stat/wavelet_stat)
 
 
 ########################################################################

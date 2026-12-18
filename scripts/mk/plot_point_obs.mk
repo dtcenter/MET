@@ -4,7 +4,7 @@
 ########################################################################
 
 
-PLOT_POINT_OBS_EXEC = ${OTHER_DIR}/plot_point_obs/plot_point_obs
+PLOT_POINT_OBS_EXEC = $(call met_exec,${OTHER_DIR}/plot_point_obs/plot_point_obs)
 
 
 ########################################################################

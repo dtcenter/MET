@@ -4,7 +4,7 @@
 ########################################################################
 
 
-MODIS_REGRID_EXEC = ${OTHER_DIR}/modis_regrid/modis_regrid
+MODIS_REGRID_EXEC = $(call met_exec,${OTHER_DIR}/modis_regrid/modis_regrid)
 
 
 ########################################################################

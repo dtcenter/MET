@@ -4,7 +4,7 @@
 ########################################################################
 
 
-GEN_VX_MASK_EXEC = ${OTHER_DIR}/gen_vx_mask/gen_vx_mask
+GEN_VX_MASK_EXEC = $(call met_exec,${OTHER_DIR}/gen_vx_mask/gen_vx_mask)
 
 
 ########################################################################

@@ -4,7 +4,7 @@
 ########################################################################
 
 
-GEN_ENS_PROD_EXEC = ${OTHER_DIR}/gen_ens_prod/gen_ens_prod
+GEN_ENS_PROD_EXEC = $(call met_exec,${OTHER_DIR}/gen_ens_prod/gen_ens_prod)
 
 
 ########################################################################

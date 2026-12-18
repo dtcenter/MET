@@ -4,7 +4,7 @@
 ########################################################################
 
 
-GRID_STAT_EXEC = ${CORE_DIR}/grid_stat/grid_stat
+GRID_STAT_EXEC = $(call met_exec,${CORE_DIR}/grid_stat/grid_stat)
 
 
 ########################################################################

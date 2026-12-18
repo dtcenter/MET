@@ -32,10 +32,14 @@ MAINTAINERCLEANFILES 	= \
 
 # Cleanup for the distribution
 #   - Remove lex/yacc source files
+#   - Add the CMakeLists.txt files from src and data
 #   - Run the check for copyright utility
 
 dist-hook:
 	-rm -rf `find ${distdir} -name "*.ll"`
+	for f in `cd ${top_srcdir} && find src data -name CMakeLists.txt`; do \
+	  $(MKDIR_P) ${distdir}/`dirname $$f` && cp -p ${top_srcdir}/$$f ${distdir}/$$f; \
+	done
 	${top_srcdir}/src/tools/dev_utils/chk4copyright -dir ${distdir} -notice ${top_srcdir}/data/copyright_notice.txt
 	-rm -rf ${distdir}/internal
 	-rm -rf ${distdir}/src/tools/dev_utils
@@ -55,6 +59,8 @@ EXTRA_DIST = \
 	docs \
 	out \
 	scripts \
-	Make-include
+	Make-include \
+	CMakeLists.txt \
+	cmake
 
 

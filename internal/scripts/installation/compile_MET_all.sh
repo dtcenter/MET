@@ -70,6 +70,14 @@
 # export MAKE_ARGS=-j
 # with no integer argument to start as many processes in parallel as
 # possible.
+#
+# MET is built with CMake (version 3.20 or later) by default. The build
+# type defaults to RelWithDebInfo and can be changed by setting
+# CMAKE_BUILD_TYPE. To build MET with configure and make instead, add
+# the following to the environment configuration file:
+# export USE_CMAKE=FALSE
+# The configure and make build is deprecated and will be removed in a
+# future release.
 #================================================
 
 # print command, run it, then error and exit if non-zero value is returned
@@ -1016,46 +1024,93 @@ echo "LDFLAGS = ${LDFLAGS}"
 echo "CFLAGS = ${CFLAGS}"
 echo "CXXFLAGS = ${CXXFLAGS}"
 
-export OPT_ARGS=''
-
-if [[ $COMPILER_FAMILY == "pgi" ]]; then
-  OPT_ARGS+=" FFLAGS=-lpgf90"
-fi
-
-if [[ -n "$DISABLE_OPENMP" ]]; then
-  OPT_ARGS+=" --disable-openmp"
-fi
-
-export OPT_ARGS
-
-configure_cmd="./configure --prefix=${MET_INSTALL_DIR} --bindir=${BIN_DIR_PATH}"
-configure_cmd="${configure_cmd} BUFRLIB_NAME=${BUFRLIB_NAME}"
-configure_cmd="${configure_cmd} GRIB2CLIB_NAME=${GRIB2CLIB_NAME} --enable-grib2"
-
+# Decide which optional components to build
+ENABLE_UGRID=FALSE
 if [[ ( ! -z $MET_ECKIT && ! -z $MET_ATLAS ) || \
       ( ! -z $MET_ATLASINC && ! -z $MET_ATLASLIB && ! -z $MET_ECKIT ) || \
       ( ! -z $MET_ECKITINC && ! -z $MET_ECKITLIB && ! -z $MET_ATLAS ) || \
       ( ! -z $MET_ATLASINC && ! -z $MET_ATLASLIB && ! -z $MET_ECKITINC && ! -z $MET_ECKITLIB ) ]]; then
-  configure_cmd="${configure_cmd} --enable-ugrid"
+  ENABLE_UGRID=TRUE
 fi
 
+ENABLE_HDF=FALSE
 if [[ ( ! -z $MET_HDF && ! -z $MET_HDFEOS ) || \
       ( ! -z $MET_HDFEOSINC && ! -z $MET_HDFEOSLIB && ! -z $MET_HDF ) || \
       ( ! -z $MET_HDFINC && ! -z $MET_HDFLIB && ! -z $MET_HDFEOS ) || \
       ( ! -z $MET_HDFEOSINC && ! -z $MET_HDFEOSLIB && ! -z $MET_HDFINC && ! -z $MET_HDFLIB ) ]]; then
-  configure_cmd="${configure_cmd} --enable-modis --enable-lidar2nc"
+  ENABLE_HDF=TRUE
 fi
 
+ENABLE_PYTHON=FALSE
 if [[ ! -z ${MET_PYTHON_CC} || ! -z ${MET_PYTHON_LD} ]]; then
-  configure_cmd="${configure_cmd} --enable-python"
+  ENABLE_PYTHON=TRUE
 fi
-
-configure_cmd="${configure_cmd} ${OPT_ARGS}"
 
 echo "cd `pwd`"
-run_cmd "${configure_cmd} > $(pwd)/configure.log 2>&1"
-run_cmd "make ${MAKE_ARGS} > $(pwd)/met.make.log 2>&1"
-run_cmd "make install > $(pwd)/met.make_install.log 2>&1"
-run_cmd "make test > $(pwd)/met.make_test.log 2>&1"
+
+# MET is built with CMake unless USE_CMAKE=FALSE, which selects the
+# deprecated configure and make build. CMake reads the same MET_*,
+# *LIB_NAME, LIB_* and LDFLAGS environment variables set above.
+if [[ $(echo ${USE_CMAKE:-TRUE} | tr a-z A-Z) != "FALSE" ]]; then
+
+  CMAKE_BUILD_DIR=$(pwd)/build_cmake
+
+  cmake_cmd="cmake -S . -B ${CMAKE_BUILD_DIR}"
+  cmake_cmd="${cmake_cmd} -DCMAKE_INSTALL_PREFIX=${MET_INSTALL_DIR}"
+  cmake_cmd="${cmake_cmd} -DCMAKE_INSTALL_BINDIR=${BIN_DIR_PATH}"
+  cmake_cmd="${cmake_cmd} -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE:-RelWithDebInfo}"
+  cmake_cmd="${cmake_cmd} -DMET_ENABLE_GRIB2=ON"
+
+  # configure adds LIBS to every link line
+  cmake_cmd="${cmake_cmd} -DCMAKE_CXX_STANDARD_LIBRARIES=\"${LIBS}\""
+
+  [[ ${ENABLE_UGRID}  == "TRUE" ]] && cmake_cmd="${cmake_cmd} -DMET_ENABLE_UGRID=ON"
+  [[ ${ENABLE_HDF}    == "TRUE" ]] && cmake_cmd="${cmake_cmd} -DMET_ENABLE_MODIS=ON -DMET_ENABLE_LIDAR2NC=ON"
+  [[ ${ENABLE_PYTHON} == "TRUE" ]] && cmake_cmd="${cmake_cmd} -DMET_ENABLE_PYTHON=ON"
+  [[ -n "$DISABLE_OPENMP" ]]       && cmake_cmd="${cmake_cmd} -DMET_ENABLE_OPENMP=OFF"
+
+  # The FFLAGS=-lpgf90 that configure needs with PGI is not passed: CMake
+  # adds the Fortran runtime libraries itself when linking Fortran objects.
+
+  run_cmd "rm -rf ${CMAKE_BUILD_DIR}"
+  run_cmd "${cmake_cmd} > $(pwd)/cmake.configure.log 2>&1"
+  run_cmd "cmake --build ${CMAKE_BUILD_DIR} -- ${MAKE_ARGS} > $(pwd)/met.cmake_build.log 2>&1"
+  run_cmd "cmake --install ${CMAKE_BUILD_DIR} > $(pwd)/met.cmake_install.log 2>&1"
+
+  # Run the same tests as "make test", using the installed tools
+  run_cmd "make -C scripts MET_BIN_DIR=${BIN_DIR_PATH} MET_CONFIG_H=${CMAKE_BUILD_DIR}/include/config.h > $(pwd)/met.make_test.log 2>&1"
+
+else
+
+  echo "WARNING: The configure and make build (USE_CMAKE=FALSE) is deprecated and will be removed in a future release."
+
+  export OPT_ARGS=''
+
+  if [[ $COMPILER_FAMILY == "pgi" ]]; then
+    OPT_ARGS+=" FFLAGS=-lpgf90"
+  fi
+
+  if [[ -n "$DISABLE_OPENMP" ]]; then
+    OPT_ARGS+=" --disable-openmp"
+  fi
+
+  export OPT_ARGS
+
+  configure_cmd="./configure --prefix=${MET_INSTALL_DIR} --bindir=${BIN_DIR_PATH}"
+  configure_cmd="${configure_cmd} BUFRLIB_NAME=${BUFRLIB_NAME}"
+  configure_cmd="${configure_cmd} GRIB2CLIB_NAME=${GRIB2CLIB_NAME} --enable-grib2"
+
+  [[ ${ENABLE_UGRID}  == "TRUE" ]] && configure_cmd="${configure_cmd} --enable-ugrid"
+  [[ ${ENABLE_HDF}    == "TRUE" ]] && configure_cmd="${configure_cmd} --enable-modis --enable-lidar2nc"
+  [[ ${ENABLE_PYTHON} == "TRUE" ]] && configure_cmd="${configure_cmd} --enable-python"
+
+  configure_cmd="${configure_cmd} ${OPT_ARGS}"
+
+  run_cmd "${configure_cmd} > $(pwd)/configure.log 2>&1"
+  run_cmd "make ${MAKE_ARGS} > $(pwd)/met.make.log 2>&1"
+  run_cmd "make install > $(pwd)/met.make_install.log 2>&1"
+  run_cmd "make test > $(pwd)/met.make_test.log 2>&1"
+
+fi
 
 echo "Finished compiling at `date`"

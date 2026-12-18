@@ -4,7 +4,7 @@
 ########################################################################
 
 
-MODE_ANALYSIS_EXEC = ${CORE_DIR}/mode_analysis/mode_analysis
+MODE_ANALYSIS_EXEC = $(call met_exec,${CORE_DIR}/mode_analysis/mode_analysis)
 
 
 ########################################################################

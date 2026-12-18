@@ -4,7 +4,7 @@
 ########################################################################
 
 
-PLOT_DATA_PLANE_EXEC = ${OTHER_DIR}/plot_data_plane/plot_data_plane
+PLOT_DATA_PLANE_EXEC = $(call met_exec,${OTHER_DIR}/plot_data_plane/plot_data_plane)
 
 
 ########################################################################

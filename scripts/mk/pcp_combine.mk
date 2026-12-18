@@ -4,7 +4,7 @@
 ########################################################################
 
 
-PCP_COMBINE_EXEC = ${CORE_DIR}/pcp_combine/pcp_combine
+PCP_COMBINE_EXEC = $(call met_exec,${CORE_DIR}/pcp_combine/pcp_combine)
 
 
 ########################################################################

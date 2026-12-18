@@ -21,11 +21,12 @@ include_guard(GLOBAL)
 
 # configure finds libraries that have no MET_* variable, such as jasper and
 # png, through the -L and -I flags in LDFLAGS and CPPFLAGS, which
-# compile_MET_all.sh builds from LIB_JASPER, LIB_LIBPNG, LIB_LIBAEC and LIB_Z.
+# compile_MET_all.sh builds from LIB_JASPER, LIB_LIBPNG, LIB_LIBAEC and LIB_Z
+# (documented as LIB_PNG and LIB_AEC, so both spellings are read).
 # Search the same directories, after each dependency's own MET_* locations.
 set(_met_flag_lib_hints "")
 set(_met_flag_inc_hints "")
-foreach(var LIB_JASPER LIB_LIBPNG LIB_LIBAEC LIB_Z)
+foreach(var LIB_JASPER LIB_LIBPNG LIB_PNG LIB_LIBAEC LIB_AEC LIB_Z)
   if(NOT DEFINED ${var} AND DEFINED ENV{${var}})
     set(${var} "$ENV{${var}}")
   endif()

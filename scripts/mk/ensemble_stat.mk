@@ -4,7 +4,7 @@
 ########################################################################
 
 
-ENSEMBLE_STAT_EXEC = ${CORE_DIR}/ensemble_stat/ensemble_stat
+ENSEMBLE_STAT_EXEC = $(call met_exec,${CORE_DIR}/ensemble_stat/ensemble_stat)
 
 
 ########################################################################

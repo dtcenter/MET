@@ -4,7 +4,7 @@
 ########################################################################
 
 
-SERIES_ANALYSIS_EXEC = ${CORE_DIR}/series_analysis/series_analysis
+SERIES_ANALYSIS_EXEC = $(call met_exec,${CORE_DIR}/series_analysis/series_analysis)
 
 
 ########################################################################

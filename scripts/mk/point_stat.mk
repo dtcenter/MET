@@ -4,7 +4,7 @@
 ########################################################################
 
 
-POINT_STAT_EXEC = ${CORE_DIR}/point_stat/point_stat
+POINT_STAT_EXEC = $(call met_exec,${CORE_DIR}/point_stat/point_stat)
 
 
 ########################################################################

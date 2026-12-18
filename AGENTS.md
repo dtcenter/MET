@@ -75,6 +75,31 @@ make -j8 install
 The `touch` steps keep the autoconf and automake outputs newer than their
 inputs, so make does not regenerate them and rewrite tracked files.
 
+### Building with CMake
+
+CMake 3.20 or later builds the same tools from the same environment, with no
+`touch` steps and no prior configure run. It refuses an in-source build:
+
+```
+cmake -S . -B build -DMET_ENABLE_ALL=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build --parallel 8
+```
+
+The binaries land in `build/bin`. The `make test` sample tests run against
+them with `make -C scripts MET_BIN_DIR=$PWD/build/bin
+MET_CONFIG_H=$PWD/build/include/config.h`. Set `MET_DEVELOPMENT=ON`, or have
+`MET_DEVELOPMENT` set in the environment, to also build the development tools
+and `internal/test_util`. Every library and tool directory has its own
+`CMakeLists.txt`, so adding, renaming, or removing a source file means updating
+it as well as the `Makefile.am`.
+
+The bison parsers and the `*_to_string` files are committed, so neither build
+runs bison. After editing a grammar (`.yy`) or an enum header, regenerate them
+in the source tree with
+`cmake --build build --target met_regenerate_sources`, which needs
+`MET_DEVELOPMENT=ON`. The `.ll` files are unused: the scanners are the
+hand-written `my_*_scanner.cc` files.
+
 ### Relinking after a library change
 
 `make install` does not relink the tools when only a library changed. The tool

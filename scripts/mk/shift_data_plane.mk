@@ -4,7 +4,7 @@
 ########################################################################
 
 
-SHIFT_DATA_PLANE_EXEC = ${OTHER_DIR}/shift_data_plane/shift_data_plane
+SHIFT_DATA_PLANE_EXEC = $(call met_exec,${OTHER_DIR}/shift_data_plane/shift_data_plane)
 
 
 ########################################################################

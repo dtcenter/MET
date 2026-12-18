@@ -34,7 +34,13 @@ include(GNUInstallDirs)
 # Options
 ###
 
-set(MET_CXX_STANDARD 17 CACHE STRING "C++ standard to compile with (11, 14 or 17)")
+# Like configure, take the default from the MET_CXX_STANDARD environment variable
+if(NOT "$ENV{MET_CXX_STANDARD}" STREQUAL "")
+  set(_met_cxx_standard "$ENV{MET_CXX_STANDARD}")
+else()
+  set(_met_cxx_standard 17)
+endif()
+set(MET_CXX_STANDARD ${_met_cxx_standard} CACHE STRING "C++ standard to compile with (11, 14 or 17)")
 set(MET_BUILD_VERSION "$ENV{MET_BUILD_VERSION}" CACHE STRING "Version string (default: development)")
 if(NOT MET_BUILD_VERSION)
   set(MET_BUILD_VERSION development)
@@ -59,12 +65,13 @@ option(MET_ENABLE_BLOCK4 "Compile with -DBLOCK4; disable if PrepBUFR files cause
 option(MET_ENABLE_STATIC_LINKING "Link the tools with -static" OFF)
 
 # Tools, on by default as in configure.
-foreach(tool
+set(MET_TOOL_OPTIONS
     ASCII2NC ENSEMBLE_STAT GEN_ENS_PROD GEN_VX_MASK GIS_UTILS GRID_STAT
     GSI_TOOLS IODA2NC MADIS2NC MODE MODE_ANALYSIS MODE_TIME_DOMAIN PAIR_STAT
     PB2NC PCP_COMBINE PLOT_DATA_PLANE PLOT_POINT_OBS POINT2GRID POINT_STAT
     REGRID_DATA_PLANE SERIES_ANALYSIS SHIFT_DATA_PLANE STAT_ANALYSIS
     TC_UTILS WAVELET_STAT WWMCA)
+foreach(tool IN LISTS MET_TOOL_OPTIONS)
   string(TOLOWER "${tool}" tool_lc)
   option(MET_ENABLE_${tool} "Build ${tool_lc}" ON)
 endforeach()
@@ -132,6 +139,15 @@ endif()
 include(CheckSymbolExists)
 check_symbol_exists(isatty "unistd.h" HAVE_ISATTY)
 set(ENABLE_PYTHON ${MET_ENABLE_PYTHON})
+# Also define ENABLE_<X> for each enabled tool and feature, as configure
+# does. No source tests them, but scripts/Makefile reads them to choose the
+# tests that "make test" runs.
+set(MET_ENABLE_DEFINES "")
+foreach(x IN LISTS MET_TOOL_OPTIONS ITEMS GRIB2 LIDAR2NC MODIS UGRID PROFILER)
+  if(MET_ENABLE_${x})
+    string(APPEND MET_ENABLE_DEFINES "#define ENABLE_${x} /**/\n")
+  endif()
+endforeach()
 configure_file(cmake/met_config.h.in "${PROJECT_BINARY_DIR}/include/config.h")
 
 ###

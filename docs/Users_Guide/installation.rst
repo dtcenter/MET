@@ -339,6 +339,22 @@ Environment Variable Descriptions
   itself, this variable applies only to the external libraries. MET contains
   no C source code of its own.
 
+  **export USE_CMAKE** - Format is *TRUE* or *FALSE*. The script builds MET
+  itself with CMake, which requires CMake 3.20 or later, unless this is set
+  to FALSE. The CMake build takes place in a *build_cmake* subdirectory of
+  the MET source directory and writes its output to the
+  *cmake.configure.log*, *met.cmake_build.log*, *met.cmake_install.log*,
+  and *met.make_test.log* files. See :numref:`install_cmake` for details.
+  Set **USE_CMAKE** to FALSE (e.g., export USE_CMAKE=FALSE) to build MET
+  with configure and make instead, as earlier versions of the script did.
+  The configure and make build is deprecated and will be removed in a
+  future release.
+
+  **export CMAKE_BUILD_TYPE** - Sets the CMake build type, which controls
+  the optimization and debugging flags. The default value is RelWithDebInfo
+  (e.g., export CMAKE_BUILD_TYPE=Release). Not used when **USE_CMAKE** is
+  FALSE.
+
 
 External Library Handling in compile_MET_all.sh
 -----------------------------------------------
@@ -489,6 +505,100 @@ Next, review previously asked questions on the installation topic in
 Users are welcome to post any questions they might have that have not been asked.
 Finally, consider one of the remaining installation methods for MET,
 as these may prove more successful.
+
+.. _install_cmake:
+
+Building MET with CMake
+=======================
+
+MET is built with CMake 3.20 or later. The **compile_MET_all.sh** script
+uses CMake by default, as described in :numref:`Install_Required-libraries-and`.
+Building with configure and make is still supported but deprecated, and it
+will be removed in a future release. Both methods build the same tools and
+install them in the same layout.
+
+To run CMake directly, the external libraries listed in
+:ref:`required_external_libraries_to_build_MET` must already be installed.
+Enter the following from the top of the MET source directory:
+
+.. code-block:: ini
+
+  cmake -S . -B build -DCMAKE_INSTALL_PREFIX=/path/to/install -DMET_ENABLE_ALL=ON
+  cmake --build build --parallel 8
+  cmake --install build
+
+CMake does not build in the source directory itself, so the build directory
+(*build* above) must be different from the source directory. The tools are
+installed in the *bin* subdirectory of the installation prefix and the data
+and scripts in *share/met*, which is also the default value of **MET_BASE**.
+Set the build type with **-DCMAKE_BUILD_TYPE**, for example RelWithDebInfo
+or Release. When it is not set, MET is compiled without optimization.
+
+To run the same tests that **compile_MET_all.sh** runs after installing,
+enter the following from the top of the MET source directory, naming the
+installed *bin* directory and the build directory used above. Both must be
+absolute paths, because make runs the tests from the *scripts* directory:
+
+.. code-block:: ini
+
+  make -C scripts MET_BIN_DIR=/path/to/install/bin MET_CONFIG_H=$PWD/build/include/config.h
+
+CMake finds the external libraries using the same environment variables as
+configure: **MET_<lib>**, **MET_<lib>INC**, and **MET_<lib>LIB** for each
+library, **BUFRLIB_NAME** and **GRIB2CLIB_NAME** for the BUFR and GRIB2C
+library names, and **MET_PYTHON_BIN_EXE** for Python. Each of these may
+also be given as a CMake variable, for example
+**-DMET_NETCDF=/path/to/netcdf**. CMake also searches the directories named
+by **LIB_JASPER**, **LIB_LIBPNG**, **LIB_LIBAEC**, and **LIB_Z** and by the
+**-L** options in **LDFLAGS**, which is where the jasper and PNG libraries
+needed for GRIB2 support are usually found. Note these differences from
+configure:
+
+* **BUFRLIB_NAME** and **GRIB2CLIB_NAME** each name a single library, such
+  as *-lbufr_4* or *bufr_4*. When they are not set, CMake looks for
+  *bufr* or *bufr_4*, and for *g2c* or *grib2c*.
+* **MET_PYTHON_CC** and **MET_PYTHON_LD** are not used. CMake finds the
+  Python compiler and linker flags from the interpreter named by
+  **MET_PYTHON_BIN_EXE**.
+* **CFLAGS**, **CXXFLAGS**, and **LDFLAGS** are read only the first time
+  CMake configures a build directory. To change them, remove the build
+  directory and run CMake again.
+
+The configure options correspond to the following CMake options, each set
+with **-D<option>=ON** or **-D<option>=OFF**:
+
+.. list-table::
+  :header-rows: 1
+
+  * - configure option
+    - CMake option
+  * - :code:`--enable-all`
+    - MET_ENABLE_ALL
+  * - :code:`--enable-grib2`
+    - MET_ENABLE_GRIB2
+  * - :code:`--enable-python`
+    - MET_ENABLE_PYTHON
+  * - :code:`--enable-ugrid`
+    - MET_ENABLE_UGRID
+  * - :code:`--enable-lidar2nc`
+    - MET_ENABLE_LIDAR2NC
+  * - :code:`--enable-modis`
+    - MET_ENABLE_MODIS
+  * - :code:`--enable-profiler`
+    - MET_ENABLE_PROFILER
+  * - :code:`--disable-openmp`
+    - MET_ENABLE_OPENMP=OFF
+  * - :code:`--disable-block4`
+    - MET_ENABLE_BLOCK4=OFF
+  * - :code:`--enable-static_linking`
+    - MET_ENABLE_STATIC_LINKING
+  * - :code:`--disable-<tool>`, for example :code:`--disable-mode`
+    - MET_ENABLE_<TOOL>=OFF, for example MET_ENABLE_MODE=OFF
+
+As with configure, **MET_ENABLE_ALL** turns on every optional feature except
+the profiler. The C++ standard is set by the **MET_CXX_STANDARD**
+environment variable or the CMake variable of the same name, and defaults
+to 17.
 
 .. _conda_install:
 
