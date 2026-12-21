@@ -151,7 +151,10 @@ bool NcPointObsData::read_obs_data_numbers(NetcdfObsVars obs_vars, bool stop) {
             failed_vars.add(nc_var_obs_vid);
          }
       }
-      else succeed = false;
+      else {
+         succeed = false;
+         missing_vars.add(std::string(nc_var_obs_gc) + " or " + nc_var_obs_vid);
+      }
       if (IS_INVALID_NC(obs_vars.obs_qty_var)) {
          succeed = false;
          missing_vars.add(nc_var_obs_qty);
