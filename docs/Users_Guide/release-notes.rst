@@ -12,6 +12,11 @@ Important issues are listed **in bold** for emphasis.
 MET Version 13.0.0 Release Notes (YYYYMMDD)
 -------------------------------------------
 
+  .. dropdown:: Bugfixes
+
+     * Fix Point-Stat, Grid-Stat, Plot-Point-Obs, and Point2Grid to print an error instead of exiting silently when the UGRID coordinates file or the point observation variable IDs are missing
+       (`#3656 <https://github.com/dtcenter/MET/issues/3656>`_).
+
   .. dropdown:: Repository, build, and test
 
      * Add instructions for installing MET using Conda to the User's Guide
