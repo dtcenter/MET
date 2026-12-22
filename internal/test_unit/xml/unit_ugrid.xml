@@ -350,6 +350,28 @@
     </output>
   </test>
 
+  <!-- MET #3656 report a ugrid_coordinates_file that does not exist -->
+  <!-- as an error rather than exiting silently.                     -->
+
+  <test name="point_stat_ugrid_mpas_BAD_COORDS">
+    <exec>&MET_BIN;/point_stat</exec>
+    <retval>1</retval>
+    <env>
+      <pair><name>BEG_DS</name>         <value>-1800</value></pair>
+      <pair><name>END_DS</name>         <value>1800</value></pair>
+      <pair><name>OUTPUT_PREFIX</name>  <value>UGRID_MPAS_BAD_COORDS</value></pair>
+    </env>
+    <param> \
+      &DATA_DIR_UGRID;/mpas/diag.2025-05-18_12.00.00.9506.OK.nc \
+      &DATA_DIR_OBS;/point_obs/gdas1.20250518.t12z.prepbufr_modified.nc \
+      &CONFIG_DIR;/PointStatConfig_ugrid_mpas_bad_coords \
+      -outdir &OUTPUT_DIR;/point_stat_ugrid -v 1
+    </param>
+    <output>
+      <not_exist>&OUTPUT_DIR;/point_stat_ugrid/point_stat_UGRID_MPAS_BAD_COORDS_120000L_20250518_120000V.stat</not_exist>
+    </output>
+  </test>
+
   <test name="point_stat_ugrid_mpas_BAD_TOPO_INTERP">
     <exec>&MET_BIN;/point_stat</exec>
     <retval>1</retval>

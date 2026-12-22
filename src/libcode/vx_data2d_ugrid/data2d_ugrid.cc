@@ -131,7 +131,12 @@ bool MetUGridDataFile::open_metadata(const char * _filename) {
    }
 
    if (!_file->open_metadata(_filename)) {
-      return fail_with_error(method_name, std::string("unable to open NetCDF file \"") + _filename + "\"");
+      if (!file_exists(_filename)) {
+         return fail_with_error(method_name, std::string("the UGRID coordinates file \"")
+                                + _filename + "\" does not exist.");
+      }
+      return fail_with_error(method_name, std::string("unable to read the UGRID coordinates file \"")
+                             + _filename + "\" as NetCDF.");
    }
 
    meta_filename = _filename;
