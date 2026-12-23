@@ -16,6 +16,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
      * Fix Point-Stat, Grid-Stat, Plot-Point-Obs, and Point2Grid to print an error instead of exiting silently when the UGRID coordinates file or the point observation variable IDs are missing
        (`#3656 <https://github.com/dtcenter/MET/issues/3656>`_).
+     * **Fix the UGRID reader to reject level strings that do not select a vertical level of a 3D variable instead of silently reading the lowest level**
+       (`#3662 <https://github.com/dtcenter/MET/issues/3662>`_).
 
   .. dropdown:: Repository, build, and test
 
@@ -389,6 +391,16 @@ MET Version 13.0.0 Upgrade Instructions
     * For UGRIDs, Point-Stat applies the restrictions on the "interp" methods only when it
       interpolates on the UGRID itself. When "regrid.to_grid" regrids the forecast to a
       structured grid, all of the "interp" methods for structured grids are available.
+
+    * For UGRID variables with a vertical dimension, such as MPAS "theta", the "level" entry
+      must select the vertical level using the NetCDF notation, either by index, as in
+      "(0,*,3)", or by vertical coordinate value, as in "(@500,*)". Level strings which do not
+      select a vertical level, such as "L3", "Z2", "P500", or a bare number, previously read
+      the first vertical level (index 0) silently, or found no data for "P" levels, and now
+      result in an error. To reproduce the earlier output, replace them with the index of the
+      first level, such as "(0,*,0)" for MPAS. The GRIB-style level strings still apply to
+      variables with no vertical dimension, such as "t2m", and to files with one variable per
+      level, such as "temperature_500hPa". See :ref:`ugrid_levels`.
 
   * ConfigConstants configuration file
 

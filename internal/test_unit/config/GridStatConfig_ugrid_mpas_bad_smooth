@@ -22,7 +22,7 @@ fcst = {
 }
 obs = {
    field = [
-      { name = "theta";  level = "L3"; }
+      { name = "theta";  level = "(0,*,3)"; }
    ];
 }
 
