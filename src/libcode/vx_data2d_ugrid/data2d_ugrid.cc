@@ -248,8 +248,18 @@ bool MetUGridDataFile::data_plane(VarInfo &vinfo, DataPlane &plane,
       int zdim_slot = data_var->z_slot;
       int time_dim_slot = data_var->t_slot;
 
-      // Adjust dimension and is_offset
+      // Only the parenthesized level notation selects the vertical dimension,
+      // either by index or by value. A range, from data_plane_array(), sets it too.
       int dim_size = dimension.n_elements();
+      bool level_selects_z =
+            (vinfo.magic_str().find('(') >= 0) &&
+            (zdim_slot >= 0) && (zdim_slot < dim_size) &&
+            (dimension[zdim_slot] != vx_data2d_star);
+      check_vert_level_selected(vinfo, data_var,
+                                (level_selects_z || _cur_vert_index >= 0),
+                                method_name_s);
+
+      // Adjust dimension and is_offset
       if (0 == dim_size) {
          for (int idx=0; idx<data_var->Ndims; idx++) {
             long offset = 0;
@@ -369,7 +379,9 @@ int MetUGridDataFile::data_plane_array(VarInfo &vinfo,
          }
       }
       else {
-          // NOT SUPPORTED???
+         // A pressure level does not select a vertical level of a variable
+         // found by its exact name. Explain how to request one.
+         check_vert_level_selected(vinfo, data_vinfo, false, method_name);
       }
    }
    else {   // if (level.type() == LevelType_None) {
@@ -388,6 +400,7 @@ int MetUGridDataFile::data_plane_array(VarInfo &vinfo,
                n_rec++;
             }
          }
+         _cur_vert_index = -1;   // the range is done
       }
       else if (data_plane(vinfo, plane, do_winds)) {
          plane_array.add(plane, lvl_lower, lvl_upper);
@@ -728,6 +741,59 @@ long MetUGridDataFile::get_vertical_offset(double z_value) const {
       }
    }
    return virt_offset;
+}
+
+////////////////////////////////////////////////////////////////////////
+// Exit with an error when the requested level does not select one of
+// the vertical levels of a variable with a vertical dimension, rather
+// than silently reading the first vertical level.
+//
+
+void MetUGridDataFile::check_vert_level_selected(const VarInfo &vinfo,
+                                                 const NcVarInfo *data_var,
+                                                 bool level_selects_z,
+                                                 const std::string &caller) const {
+
+   if (level_selects_z || nullptr == data_var || data_var->z_slot < 0) return;
+
+   int z_slot = data_var->z_slot;
+   int z_cnt = get_dim_size(data_var->var.get(), z_slot);
+   if (z_cnt <= 1) return;
+
+   // Build the level notation, such as (0,*,k) for MPAS or (k,*) for LFRic
+   ConcatString idx_str;
+   ConcatString val_str;
+   for (int idx=0; idx<data_var->Ndims; idx++) {
+      const char *sep = (idx > 0 ? "," : "");
+      if (idx == z_slot) {
+         idx_str << sep << "k";
+         val_str << sep << "@value";
+      }
+      else if (idx == data_var->t_slot) {
+         idx_str << sep << "0";
+         val_str << sep << "0";
+      }
+      else {
+         idx_str << sep << "*";
+         val_str << sep << "*";
+      }
+   }
+
+   ConcatString msg;
+   msg << "the requested field \"" << vinfo.magic_str()
+       << "\" does not select one of the " << z_cnt
+       << " vertical levels of \"" << data_var->name
+       << "\" (dimension \"" << data_var->var->getDim(z_slot).getName().c_str()
+       << "\"). Request the vertical index k as level = \"(" << idx_str << ")\"";
+
+   // The value notation needs a vertical coordinate variable
+   if (_file->z_var_name.nonempty() && _file->vlevels.n() > 0) {
+      msg << " or the vertical coordinate value as level = \"("
+          << val_str << ")\"";
+   }
+
+   mlog << Error << "\n" << caller << msg << ".\n\n";
+   exit(1);
 }
 
 ////////////////////////////////////////////////////////////////////////

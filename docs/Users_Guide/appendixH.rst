@@ -85,6 +85,55 @@ ugrid_metadata_map
 
 The mapping dictionary which allows a user to specify the variable names of the required UGRID topology elements that are required by MET. For "lfric" and "mpas", **ugrid_metadata_map** comes pre-configured with MET and a user can simply set **ugrid_dataset**. Otherwise, the user must create a separate UGRID configuration file containing the **ugrid_metadata_map** containing the elements from :numref:`table_ugrid_metadata` and provide it on the command line using the **-ugrid_config** command line argument.
 
+.. _ugrid_levels:
+
+Requesting Vertical Levels
+==========================
+
+How the **level** entry of a field is interpreted depends on how the UGRID data file stores its vertical levels.
+
+**Variables with a vertical dimension.** When a variable has a vertical dimension (**dim_vert**) with more than one level, such as MPAS **theta(Time, nCells, nVertLevels)** or LFRic **u_in_w3(pressure, dim1)**, the level must select one of its vertical levels using the NetCDF notation in parentheses. Give one entry for each dimension of the variable, in the order they appear in the file: the time index for the time dimension, **\*** for the cell dimension, and the vertical level for the vertical dimension. The vertical level may be given in either of two ways:
+
+* As a 0-based index, such as **"(0,*,3)"** for the fourth level of MPAS **theta** or **"(21,*)"** for the twenty-second level of LFRic **u_in_w3**.
+* As a value of the vertical coordinate, prefixed with **@**, such as **"(@500,*)"** for the level of LFRic **u_in_w3** whose pressure is 500. This requires the vertical coordinate variable (**vert_face**) to be present in the data file or the coordinates file.
+
+The GRIB-style level strings (such as **"P500"**, **"Z2"**, or **"L3"**), a bare number (such as **"3"**), a level in parentheses which leaves out the vertical dimension (such as **"(0,*)"** for MPAS **theta**), and **\*** for the vertical dimension do not select a vertical level of such a variable. They result in an error which names the variable, its vertical dimension and number of levels, and the notation to use instead. For example:
+
+.. code-block:: none
+
+  ERROR  : MetUGridDataFile::data_plane() -> the requested field "theta/L3" does not select one of the 55 vertical levels of "theta" (dimension "nVertLevels"). Request the vertical index k as level = "(0,*,k)".
+
+**One variable per vertical level.** Some files store each vertical level as a separate two-dimensional variable whose name ends with the level, such as the MPAS diagnostics **temperature_500hPa** and **temperature_925hPa**. For these, set **name** to the beginning of the variable name and give the level as a GRIB-style level string. The number in the level string is matched to the number in the variable name, so **name = "temperature"** with **level = "P500"**, **"L500"**, or **"Z500"** reads **temperature_500hPa**.
+
+**Variables without a vertical dimension.** For a variable with no vertical dimension, such as MPAS **t2m(Time, nCells)**, the level string does not select the data and any level may be given. It is used only to label the output. For example, **name = "t2m"** with **level = "Z2"** reads **t2m** and labels the output Z2.
+
+Only a single vertical level can be requested for each field. A range of levels, such as **"P1000-500"**, results in an error.
+
+The following PointStat forecast fields read the fourth model level of **theta** from an MPAS output file:
+
+.. code-block:: none
+
+  fcst = {
+     field = [
+        { name = "theta"; level = "(0,*,3)"; }
+     ];
+  }
+
+The following read **u_in_w3** from an LFRic file on pressure levels, the first by index and the second by value. The **set_attr_level** entry gives the output a level which is more meaningful than the NetCDF notation:
+
+.. code-block:: none
+
+  fcst = {
+     field = [
+        { name = "u_in_w3"; level = "(21,*)";   set_attr_level = "P500"; },
+        { name = "u_in_w3"; level = "(@850,*)"; set_attr_level = "P850"; }
+     ];
+  }
+
+.. note::
+
+  Prior to version 13.0.0, a level string which did not select a vertical level of a variable with a vertical dimension, such as **"L3"** for MPAS **theta**, silently read the first vertical level (index 0) instead of resulting in an error, and a GRIB-style pressure level such as **"P500"** failed with a message that no data was found. Configurations which relied on this must request the vertical level explicitly, for example **"(0,*,0)"** for the first MPAS model level.
+
 .. _ugrid_interpolation:
 
 Unstructured Grid Interpolation

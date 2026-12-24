@@ -39,6 +39,8 @@ class MetUGridDataFile : public Met2dDataFile {
       long get_time_offset(double time_value, const long time_cnt,
                            const char *var_name, const std::string &caller) const;
       long get_vertical_offset(double z_value) const;
+      void check_vert_level_selected(const VarInfo &vinfo, const NcVarInfo *data_var,
+                                     bool level_selects_z, const std::string &caller) const;
 
       MetUGridDataFile(const MetUGridDataFile &);
       MetUGridDataFile & operator=(const MetUGridDataFile &);
