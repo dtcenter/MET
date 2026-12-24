@@ -252,7 +252,7 @@ bool MetUGridDataFile::data_plane(VarInfo &vinfo, DataPlane &plane,
       // either by index or by value. A range, from data_plane_array(), sets it too.
       int dim_size = dimension.n_elements();
       bool level_selects_z =
-            (vinfo.magic_str().string().find('(') != string::npos) &&
+            (vinfo.magic_str().find('(') >= 0) &&
             (zdim_slot >= 0) && (zdim_slot < dim_size) &&
             (dimension[zdim_slot] != vx_data2d_star);
       check_vert_level_selected(vinfo, data_var,
