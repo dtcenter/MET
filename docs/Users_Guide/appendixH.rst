@@ -69,11 +69,11 @@ If the UGRID dataset is supported by MET, then this item is set to the string id
 ugrid_max_distance_km
 ---------------------
 
-For PointStat, this is the maximum allowable distance in kilometers for a point observation to be matched to the nearest UGRID cell center. If left unspecified, each point observation will be matched to the closest UGRID cell, regardless of how far apart they are. If no UGRID cells are within the specified distance, the observation will not be used for verification. For GridStat, this is the distance from each forecast grid point to search for observation grid cells to include when interpolating to the forecast grid point locations.
+This is the maximum distance in kilometers from a location to the center of its closest UGRID cell for that location to be on the UGRID. The location is the point observation for PointStat, and each point of the verification grid when regridding from a UGRID (see :ref:`ugrid_regridding`). If the closest cell is farther than this distance, the location is off the UGRID: the observation is not used for verification, and the regridded point is set to bad data. If left unspecified, every location is matched to its closest cell, regardless of how far apart they are.
 
-The same distance applies to the interpolation and smoothing methods which use more than one UGRID cell (see :ref:`ugrid_interpolation`). Cells farther than **ugrid_max_distance_km** are excluded and count as missing data for the **interp.vld_thresh** threshold. Setting this distance is recommended when the UGRID covers only part of the observation domain. Otherwise, observations outside of the UGRID are matched to the cells along its edge.
+This distance decides only whether a location is on the UGRID. It does not limit which cells are used by the interpolation, smoothing, and regridding methods which use more than one UGRID cell (see :ref:`ugrid_interpolation`). When the closest cell is within this distance, all N closest cells are used, however far away the others are. GridStat smoothing is therefore not affected, since the closest cell of each cell is the cell itself.
 
-The same distance also applies when regridding from a UGRID (see :ref:`ugrid_regridding`). Points of the verification grid with no UGRID cells within **ugrid_max_distance_km** are set to bad data. Setting this distance is recommended when regridding a regional UGRID to a verification grid which extends beyond its edge. Otherwise, those points are filled from the cells along its edge.
+Setting this distance is recommended when the UGRID covers only part of the observation domain, or when regridding a regional UGRID to a verification grid which extends beyond its edge. Otherwise, the observations and points beyond the edge of the UGRID are matched to the cells along that edge. A distance a little less than the spacing between neighboring cell centers, such as 0.75 times that spacing, keeps the locations inside the UGRID while rejecting those beyond its edge, and it works for any interpolation width. On a mesh with variable resolution, base it on the largest cells.
 
 ugrid_coordinates_file
 ----------------------
@@ -90,11 +90,11 @@ The mapping dictionary which allows a user to specify the variable names of the 
 Unstructured Grid Interpolation
 ===============================
 
-The cells of a UGRID are not arranged in rows and columns, so the interpolation and smoothing methods that use more than one point are computed from the N cells closest to the target location instead of the box or circle of grid points around it on a structured grid. The target location is the point observation for PointStat and the center of each UGRID cell for GridStat smoothing. The closest cells are found from the cell centers using a k-d tree and are limited by **ugrid_max_distance_km**.
+The cells of a UGRID are not arranged in rows and columns, so the interpolation and smoothing methods that use more than one point are computed from the N cells closest to the target location instead of the box or circle of grid points around it on a structured grid. The target location is the point observation for PointStat and the center of each UGRID cell for GridStat smoothing. The closest cells are found from the cell centers using a k-d tree. When **ugrid_max_distance_km** is set, the target location is used only if its closest cell is within that distance, and then all N closest cells are used.
 
-The number of cells, N, is the number of points defined by the **interp.type.width** and **interp.shape** entries, as it is for a structured grid. For example, a width of 3 with a SQUARE shape uses the 9 closest cells, a width of 5 with a SQUARE shape uses the 25 closest cells, and a width of 5 with a CIRCLE shape uses the 13 closest cells. This number is written to the INTERP_PNTS output column. The BILIN method uses the width x width closest cells, which is 4 since the width of BILIN is always 2. The **interp.vld_thresh** entry applies to the N cells, so the fraction of valid cells is computed relative to N rather than to the number of cells found.
+The number of cells, N, is the number of points defined by the **interp.type.width** and **interp.shape** entries, as it is for a structured grid. For example, a width of 3 with a SQUARE shape uses the 9 closest cells, a width of 5 with a SQUARE shape uses the 25 closest cells, and a width of 5 with a CIRCLE shape uses the 13 closest cells. This number is written to the INTERP_PNTS output column. The BILIN method uses the width x width closest cells, which is 4 since the width of BILIN is always 2. The **interp.vld_thresh** entry applies to the N cells, so it is the fraction of the N cells holding valid data that must meet the threshold.
 
-Since N is a number of cells rather than a distance, the area covered by the N closest cells depends on the resolution of the UGRID. On a mesh with variable resolution, such as a regionally refined MPAS mesh, the same width covers a smaller area where the cells are small and a larger area where they are large. Only **ugrid_max_distance_km** limits how far the closest cells may be from the target location, so setting it is recommended when using a width greater than 1. Cells beyond that distance count as missing data, so with an **interp.vld_thresh** of 1.0, all N cells must lie within that distance for the result to be valid.
+Since N is a number of cells rather than a distance, the area covered by the N closest cells depends on the resolution of the UGRID. On a mesh with variable resolution, such as a regionally refined MPAS mesh, the same width covers a smaller area where the cells are small and a larger area where they are large. The N closest cells are used however far they lie from the target location, so choose the width with the resolution of the UGRID in mind.
 
 .. list-table:: Interpolation Methods for Unstructured Grids
   :widths: auto
@@ -141,7 +141,7 @@ For BILIN, MET fits the bilinear surface v = a + b*x + c*y + d*x*y through the c
 
 DW_MEAN and BILIN are not supported for GridStat smoothing since the closest cell of each cell is the cell itself, and BEST is not supported since there is no observation value to match. The LS_FIT, UPPER_LEFT, UPPER_RIGHT, LOWER_RIGHT, LOWER_LEFT, GAUSSIAN, MAXGAUSS, and GEOG_MATCH methods rely on the structure of a regular grid and are not supported for UGRIDs. Requesting an unsupported method results in an error when the configuration is processed.
 
-The following PointStat example uses the 9 closest cells within 20 km of each observation:
+The following PointStat example uses the 9 closest cells of each observation, and skips the observations whose closest cell is farther than 20 km:
 
 .. code-block:: none
 
@@ -164,7 +164,7 @@ The following PointStat example uses the 9 closest cells within 20 km of each ob
 Regridding from an Unstructured Grid
 ====================================
 
-When **regrid.to_grid** regrids a UGRID to a structured verification grid, the value at each point of the verification grid is computed from the N cells closest to that point, in the same way as the interpolation described above. N is the number of points defined by **regrid.width** and **regrid.shape**, or 4 for BILIN, and **regrid.vld_thresh** applies to the N cells. Cells farther than **ugrid_max_distance_km** are excluded.
+When **regrid.to_grid** regrids a UGRID to a structured verification grid, the value at each point of the verification grid is computed from the N cells closest to that point, in the same way as the interpolation described above. N is the number of points defined by **regrid.width** and **regrid.shape**, or 4 for BILIN, and **regrid.vld_thresh** applies to the N cells. Points of the verification grid whose closest cell is farther than **ugrid_max_distance_km** are set to bad data. Otherwise, all N closest cells are used.
 
 .. list-table:: Regridding Methods from Unstructured Grids
   :widths: auto

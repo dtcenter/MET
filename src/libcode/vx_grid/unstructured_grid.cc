@@ -439,9 +439,11 @@ IndexKDTree::ValueList UnstructuredData::closest_points(const double &lat, const
 };
 
 ////////////////////////////////////////////////////////////////////////
-// Find the n closest faces sorted by distance. The faces beyond
-// max_distance_km are excluded. The longitude is degrees west which
-// is the same as latlon_to_xy().
+// Find the n closest faces sorted by distance. max_distance_km decides
+// only whether the point is on the mesh: when the closest face is beyond
+// it, no faces are returned. Otherwise all n closest faces are returned,
+// however far away, so the interpolation neighborhood is never truncated.
+// The longitude is degrees west which is the same as latlon_to_xy().
 
 void UnstructuredData::closest_faces(double lat, double lon, int n,
                                      UGridNeighbors &nbrs, double alt_m) const {
@@ -451,6 +453,17 @@ void UnstructuredData::closest_faces(double lat, double lon, int n,
    if (n > n_face) n = n_face;
 
    IndexKDTree::ValueList neighbor = closest_points(lat, lon, n, alt_m);
+
+   // The point is off the mesh when its closest face is beyond the max distance
+   if (neighbor.empty() || !is_in_distance(neighbor[0].distance()/1000.)) {
+      if(mlog.verbosity_level() >= UGRID_DEBUG_LEVEL) mlog
+           << Debug(UGRID_DEBUG_LEVEL) << "UnstructuredData::closest_faces() "
+           << "input=(" << lat << ", " << lon << ") rejected, the closest face is "
+           << (neighbor.empty() ? bad_data_double : neighbor[0].distance()/1000.)
+           << " km away, beyond the max distance of " << max_distance_km << " km\n";
+      return;
+   }
+
    bool has_area = (face_area_km2.size() == static_cast<size_t>(n_face));
 
    // Local tangent plane at the target point: unit vectors toward the
@@ -470,7 +483,6 @@ void UnstructuredData::closest_faces(double lat, double lon, int n,
    nbrs.y_km.reserve(neighbor.size());
    for (const auto &x : neighbor) {
       double distance_km = x.distance()/1000.;
-      if (!is_in_distance(distance_km)) continue;
       int index = x.payload();
       double f_lat = has_PointLatLon() ? points_lonlat[index].y() : points_XYZ[index].y();
       double f_lon = has_PointLatLon() ? points_lonlat[index].x() : points_XYZ[index].x();
@@ -488,14 +500,14 @@ void UnstructuredData::closest_faces(double lat, double lon, int n,
    if(mlog.verbosity_level() >= UGRID_DEBUG_LEVEL) mlog
         << Debug(UGRID_DEBUG_LEVEL) << "UnstructuredData::closest_faces() "
         << "input=(" << lat << ", " << lon << ") requested " << n
-        << " faces, found " << nbrs.n() << " within the max distance\n";
+        << " faces, found " << nbrs.n() << "\n";
 }
 
 ////////////////////////////////////////////////////////////////////////
 // The n closest faces of every face, used to smooth the gridded field.
 // Only the face indices are stored. The closest faces are sorted by
-// distance and the faces beyond the max distance are at the end, so the
-// first n faces of a table built for a larger n are the n closest faces.
+// distance, so the first n faces of a table built for a larger n are the
+// n closest faces. Each face is its own closest face, so every row is full.
 // The table is cached and rebuilt only when a larger n is requested.
 
 const UGridNeighborTable &UnstructuredData::neighbor_table(int n) const {

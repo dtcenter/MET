@@ -165,7 +165,9 @@ seeps_p1_thresh = NA;
 ugrid_dataset = "mpas";
 //
 // The reduced MPAS mesh covers only part of the observation domain.
-// Exclude faces more than 20 km from the observation (about 2 cells).
+// Skip the observations whose closest face is more than 20 km away (about
+// 2 cells), which lie beyond the edge of the mesh. The other observations
+// use all N closest faces, however far away.
 //
 ugrid_max_distance_km = 20;
 //ugrid_map_config = "";
