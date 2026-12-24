@@ -47,6 +47,7 @@
 #include "vx_grid.h"
 #include "vx_nc_util.h"
 #include "vx_util.h"
+#include "vx_config.h"
 #include "vx_math.h"
 #include "vx_cal.h"
 #include "vx_log.h"
@@ -336,8 +337,13 @@ mlog << Debug(1) << method_name << "Writing MET File:\t" << output_filename << "
    //  add some dimensions to the netcdf file
    //
 
+   // Use MET_NC_COMPRESS or nc_compression if -compress is not set
    int deflate_level = compress_level;
-   if (deflate_level < 0) deflate_level = 0;
+   if (deflate_level < 0) {
+      MetConfig config;
+      config.read(replace_path(config_const_filename).c_str());
+      deflate_level = config.nc_compression();
+   }
 
    //
    //  add the variables to the netcdf file

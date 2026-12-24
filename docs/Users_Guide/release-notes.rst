@@ -16,6 +16,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
      * Fix Point-Stat, Grid-Stat, Plot-Point-Obs, and Point2Grid to print an error instead of exiting silently when the UGRID coordinates file or the point observation variable IDs are missing
        (`#3656 <https://github.com/dtcenter/MET/issues/3656>`_).
+     * Fix the NetCDF compression level (from the -compress option, the MET_NC_COMPRESS environment variable, or the nc_compression configuration option) to be applied to the Gen-Ens-Prod, Ensemble-Stat, and TC-RMW output data variables, the MADIS2NC output, and the lat/lon and grid weight variables written by all gridded tools, fix TC-Dland, MODIS-Regrid, and Lidar2NC to honor MET_NC_COMPRESS, and fix Series-Analysis and MODE to no longer abort when compression is requested
+       (`#3657 <https://github.com/dtcenter/MET/issues/3657>`_).
 
   .. dropdown:: Repository, build, and test
 

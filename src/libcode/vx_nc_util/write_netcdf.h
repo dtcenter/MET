@@ -31,9 +31,11 @@ extern void write_netcdf_global     (netCDF::NcFile *, const char *, const char 
                                      const char *obtype     = nullptr,
                                      const char *desc       = nullptr);
 extern void write_netcdf_proj       (netCDF::NcFile *, const Grid &, netCDF::NcDim &, netCDF::NcDim &);
-extern void write_netcdf_latlon     (netCDF::NcFile *, netCDF::NcDim *, netCDF::NcDim *, const Grid &);
+extern void write_netcdf_latlon     (netCDF::NcFile *, netCDF::NcDim *, netCDF::NcDim *, const Grid &,
+                                     const int deflate_level = DEF_DEFLATE_LEVEL);
 extern void write_netcdf_grid_weight(netCDF::NcFile *, netCDF::NcDim *, netCDF::NcDim *, const GridWeightType, const DataPlane &,
-                                     const DataPlane *area_dp = nullptr);
+                                     const DataPlane *area_dp = nullptr,
+                                     const int deflate_level = DEF_DEFLATE_LEVEL);
 extern void write_netcdf_var_times  (netCDF::NcVar *, const DataPlane &);
 extern void write_netcdf_var_times  (netCDF::NcVar *, const unixtime, const unixtime, const int);
 
