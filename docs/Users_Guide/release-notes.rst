@@ -16,6 +16,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
      * Fix Point-Stat, Grid-Stat, Plot-Point-Obs, and Point2Grid to print an error instead of exiting silently when the UGRID coordinates file or the point observation variable IDs are missing
        (`#3656 <https://github.com/dtcenter/MET/issues/3656>`_).
+     * **Fix "ugrid_max_distance_km" to test only the distance to the closest UGRID cell, so that it no longer removes cells from the interpolation, smoothing, and regridding neighborhoods**
+       (`#3661 <https://github.com/dtcenter/MET/issues/3661>`_).
 
   .. dropdown:: Repository, build, and test
 
