@@ -7,7 +7,8 @@
 // MET #3593 regrid the regional MPAS forecast from the unstructured grid
 // to a regular grid which extends beyond the edge of the mesh, and then
 // interpolate to the observations on the regular grid. The grid points
-// beyond ugrid_max_distance_km are bad data. The LS_FIT interpolation
+// whose closest cell is beyond ugrid_max_distance_km are bad data. The
+// LS_FIT interpolation
 // method, which is not supported on the unstructured grid, is valid here
 // since the interpolation is done on the regular grid.
 //
