@@ -5,7 +5,7 @@ Describe the changes proposed by this pull request:</br>
 ## Expected Differences ##
 
 - [ ] Do these changes introduce new tools, command line arguments, or configuration file options? **[Yes or No]**</br>
-If **yes**, please describe and apply the **pull request: MODIFIES CONFIG OPTIONS** label:</br>
+If **yes**, please describe, and apply the **pull request: MODIFIES CONFIG OPTIONS** label if configuration options are affected:</br>
 
 - [ ] Do these changes modify the structure of existing or add new output data types (e.g. statistic line types or NetCDF variables)? **[Yes or No]**</br>
 If **yes**, please describe and apply the **pull request: MODIFIES OUTPUT FORMAT** label:</br>
@@ -21,7 +21,7 @@ If **yes**, please describe and apply the **pull request: MODIFIES OUTPUT FORMAT
 - [ ] Do these changes include sufficient testing updates? **[Yes or No]**
 
 - [ ] Will this PR result in changes to the MET test suite? **[Yes or No]**</br>
-If **yes**, describe the new output and/or changes to the existing output:</br>
+If **yes**, describe the new output and/or changes to the existing output, and apply the **pull request: MODIFIES OUTPUT DATA** label if existing output values change:</br>
 
 - [ ] Will this PR result in changes to existing METplus Use Cases? **[Yes or No]**</br>
 If **yes**, create a new **Update Truth** [METplus issue](https://github.com/dtcenter/METplus/issues/new/choose) to describe them.
