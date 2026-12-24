@@ -69,13 +69,15 @@ extern void def_tc_lead_time(netCDF::NcFile*,
 
 extern void def_tc_lat_lon(netCDF::NcFile*,
     const netCDF::NcDim&, const netCDF::NcDim&, const netCDF::NcDim&,
-    netCDF::NcVar&, netCDF::NcVar&);
+    netCDF::NcVar&, netCDF::NcVar&,
+    const int deflate_level=DEF_DEFLATE_LEVEL);
 
 extern void def_tc_variables(netCDF::NcFile*,
     std::map<std::string, std::vector<std::string> >,
     std::map<std::string, std::string>, std::map<std::string, std::string>,
     const netCDF::NcDim&, const netCDF::NcDim&, const netCDF::NcDim&, const netCDF::NcDim&,
-    std::map<std::string, netCDF::NcVar>&);
+    std::map<std::string, netCDF::NcVar>&,
+    const int deflate_level=DEF_DEFLATE_LEVEL);
 
 extern void def_tc_data(netCDF::NcFile*,
     const netCDF::NcDim&, const netCDF::NcDim&, const netCDF::NcDim&,

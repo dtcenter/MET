@@ -32,12 +32,12 @@ using namespace netCDF;
 
 ///////////////////////////////////////////////////////////////////////////////
 
-static void write_netcdf_latlon_1d(NcFile *, NcDim *, NcDim *, const Grid &);
-static void write_netcdf_latlon_2d(NcFile *, NcDim *, NcDim *, const Grid &);
+static void write_netcdf_latlon_1d(NcFile *, NcDim *, NcDim *, const Grid &, const int);
+static void write_netcdf_latlon_2d(NcFile *, NcDim *, NcDim *, const Grid &, const int);
 static void write_netcdf_grid_data(NcFile *, NcDim *, NcDim *,
                                    const char *, const char *,
                                    const char *, const char *,
-                                   const DataPlane &);
+                                   const DataPlane &, const int);
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -105,14 +105,14 @@ return;
 ///////////////////////////////////////////////////////////////////////////////
 
 void write_netcdf_latlon(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
-                         const Grid &grid) {
+                         const Grid &grid, const int deflate_level) {
    // Write 1-dimensional arrays for lat/lon grids
    if(grid.info().ll != nullptr) {
-      write_netcdf_latlon_1d(f_out, lat_dim, lon_dim, grid);
+      write_netcdf_latlon_1d(f_out, lat_dim, lon_dim, grid, deflate_level);
    }
    // Write 2-dimensional arrays for all others, except SemiLatLon
    else if(grid.info().sl == nullptr) {
-      write_netcdf_latlon_2d(f_out, lat_dim, lon_dim, grid);
+      write_netcdf_latlon_2d(f_out, lat_dim, lon_dim, grid, deflate_level);
    }
 
    return;
@@ -121,7 +121,7 @@ void write_netcdf_latlon(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
 ///////////////////////////////////////////////////////////////////////////////
 
 void write_netcdf_latlon_1d(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
-                            const Grid &grid) {
+                            const Grid &grid, const int deflate_level) {
    double lat;
    double lon;
    NcVar lat_var;
@@ -132,8 +132,8 @@ void write_netcdf_latlon_1d(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
    vector<float> lon_data(grid.nx());
 
    // Define Variables
-   lat_var = f_out->addVar("lat", ncFloat, *lat_dim);
-   lon_var = f_out->addVar("lon", ncFloat, *lon_dim);
+   lat_var = add_var(f_out, "lat", ncFloat, *lat_dim, deflate_level);
+   lon_var = add_var(f_out, "lon", ncFloat, *lon_dim, deflate_level);
 
    // Add variable attributes
    add_att(&lat_var, long_name_att_name, "latitude");
@@ -176,7 +176,7 @@ void write_netcdf_latlon_1d(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
 ///////////////////////////////////////////////////////////////////////////////
 
 void write_netcdf_latlon_2d(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
-                            const Grid &grid) {
+                            const Grid &grid, const int deflate_level) {
    NcVar lat_var;
    NcVar lon_var;
    vector<NcDim> dims;
@@ -190,8 +190,8 @@ void write_netcdf_latlon_2d(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
    // Define Variables
    dims.emplace_back(*lat_dim);
    dims.emplace_back(*lon_dim);
-   lat_var = add_var(f_out, "lat", ncFloat, dims);
-   lon_var = add_var(f_out, "lon", ncFloat, dims);
+   lat_var = add_var(f_out, "lat", ncFloat, dims, deflate_level);
+   lon_var = add_var(f_out, "lon", ncFloat, dims, deflate_level);
 
    // Add variable attributes
    add_att(&lat_var, long_name_att_name, "latitude");
@@ -237,7 +237,8 @@ void write_netcdf_latlon_2d(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
 
 void write_netcdf_grid_weight(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
                               const GridWeightType t, const DataPlane &wgt_dp,
-                              const DataPlane *area_dp) {
+                              const DataPlane *area_dp,
+                              const int deflate_level) {
 
    // Write the grid weights
    switch(t) {
@@ -245,25 +246,25 @@ void write_netcdf_grid_weight(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
       case GridWeightType::Cos_Lat:
          write_netcdf_grid_data(f_out, lat_dim, lon_dim, "grid_weight",
                                 "weight", "cosine latitude grid weight",
-                                "NA", wgt_dp);
+                                "NA", wgt_dp, deflate_level);
          break;
 
       case GridWeightType::Area:
          write_netcdf_grid_data(f_out, lat_dim, lon_dim, "grid_weight",
                                 "weight", "normalized true area grid weight",
-                                "NA", wgt_dp);
+                                "NA", wgt_dp, deflate_level);
          break;
 
       case GridWeightType::Area_Cntr:
          write_netcdf_grid_data(f_out, lat_dim, lon_dim, "grid_weight",
                                 "weight", "normalized true area centered grid weight",
-                                "NA", wgt_dp);
+                                "NA", wgt_dp, deflate_level);
          break;
 
       default:
          write_netcdf_grid_data(f_out, lat_dim, lon_dim, "grid_weight",
                                 "weight", "default grid weight",
-                                "NA", wgt_dp);
+                                "NA", wgt_dp, deflate_level);
          break;
    }
 
@@ -275,7 +276,7 @@ void write_netcdf_grid_weight(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
                              (t == GridWeightType::Area_Cntr ?
                               "true centered grid box area" :
                               "true grid box area"),
-                             "km^2", *area_dp);
+                             "km^2", *area_dp, deflate_level);
    }
 
    return;
@@ -286,7 +287,7 @@ void write_netcdf_grid_weight(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
 void write_netcdf_grid_data(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
                             const char *var_name, const char *standard_name,
                             const char *long_name, const char *units,
-                            const DataPlane &dp) {
+                            const DataPlane &dp, const int deflate_level) {
    NcVar nc_var;
    vector<NcDim> dims;
 
@@ -296,7 +297,7 @@ void write_netcdf_grid_data(NcFile *f_out, NcDim *lat_dim, NcDim *lon_dim,
    // Define Variables
    dims.emplace_back(*lat_dim);
    dims.emplace_back(*lon_dim);
-   nc_var = add_var(f_out, var_name, ncFloat, dims);
+   nc_var = add_var(f_out, var_name, ncFloat, dims, deflate_level);
 
    // Add variable attributes
    add_att(&nc_var, "standard_name", standard_name);

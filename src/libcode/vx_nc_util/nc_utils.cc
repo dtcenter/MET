@@ -3052,9 +3052,10 @@ NcVar add_var(NcFile *nc, const string &var_name, const NcType ncType, const int
    patch_nc_name(new_var_name);
    NcVar var = nc->addVar(new_var_name, ncType, ncDimVector);
 
+   // NetCDF-4 rejects compression on scalar variables, so skip it
    if (deflate_level > 0) {
-      mlog << Debug(3) << "    nc_utils.add_var() deflate_level: " << deflate_level << "\n";
-      var.setCompression(false, true, deflate_level);
+      mlog << Debug(4) << "    nc_utils.add_var() skipping deflate_level "
+           << deflate_level << " for scalar variable \"" << new_var_name << "\"\n";
    }
    return var;
 }

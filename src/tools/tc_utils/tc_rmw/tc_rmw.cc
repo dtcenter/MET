@@ -608,7 +608,7 @@ static void setup_nc_file() {
     // Define latitude and longitude arrays
     def_tc_lat_lon(nc_out.get(),
         track_point_dim, range_dim, azimuth_dim,
-        lats_var, lons_var);
+        lats_var, lons_var, conf_info.Conf.nc_compression());
 
     // Find all variable levels, long names, and units
     for(int i_var = 0; i_var < conf_info.get_n_data(); i_var++) {
@@ -635,7 +635,7 @@ static void setup_nc_file() {
     def_tc_variables(nc_out.get(),
         variable_levels, variable_long_names, variable_units,
         track_point_dim, pressure_dim, range_dim, azimuth_dim,
-        data_3d_vars);
+        data_3d_vars, conf_info.Conf.nc_compression());
 }
 
 ////////////////////////////////////////////////////////////////////////
