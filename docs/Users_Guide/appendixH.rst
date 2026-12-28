@@ -97,7 +97,7 @@ How the **level** entry of a field is interpreted depends on how the UGRID data 
 * As a 0-based index, such as **"(0,*,3)"** for the fourth level of MPAS **theta** or **"(21,*)"** for the twenty-second level of LFRic **u_in_w3**.
 * As a value of the vertical coordinate, prefixed with **@**, such as **"(@500,*)"** for the level of LFRic **u_in_w3** whose pressure is 500. This requires the vertical coordinate variable (**vert_face**) to be present in the data file or the coordinates file.
 
-The GRIB-style level strings (such as **"P500"**, **"Z2"**, or **"L3"**), a bare number (such as **"3"**), a level in parentheses which leaves out the vertical dimension (such as **"(0,*)"** for MPAS **theta**), and **\*** for the vertical dimension do not select a vertical level of such a variable. They result in an error which names the variable, its vertical dimension and number of levels, and the notation to use instead. For example:
+The GRIB-style level strings (such as **"P500"**, **"Z2"**, or **"L3"**), a bare number (such as **"3"**), an empty level string (**""**), a level in parentheses which leaves out the vertical dimension (such as **"(0,*)"** for MPAS **theta**), and **\*** for the vertical dimension do not select a vertical level of such a variable. They result in an error which names the variable, its vertical dimension and number of levels, and the notation to use instead. For example:
 
 .. code-block:: none
 
@@ -105,9 +105,9 @@ The GRIB-style level strings (such as **"P500"**, **"Z2"**, or **"L3"**), a bare
 
 **One variable per vertical level.** Some files store each vertical level as a separate two-dimensional variable whose name ends with the level, such as the MPAS diagnostics **temperature_500hPa** and **temperature_925hPa**. For these, set **name** to the beginning of the variable name and give the level as a GRIB-style level string. The number in the level string is matched to the number in the variable name, so **name = "temperature"** with **level = "P500"**, **"L500"**, or **"Z500"** reads **temperature_500hPa**.
 
-**Variables without a vertical dimension.** For a variable with no vertical dimension, such as MPAS **t2m(Time, nCells)**, the level string does not select the data and any level may be given. It is used only to label the output. For example, **name = "t2m"** with **level = "Z2"** reads **t2m** and labels the output Z2.
+**Variables without a vertical dimension.** For a variable with no vertical dimension, such as MPAS **t2m(Time, nCells)**, the level string does not select the data and is used only to label the output. For example, **name = "t2m"** with **level = "Z2"** reads **t2m** and labels the output Z2. Any level may be given except a GRIB-style pressure level: **level = "P500"** finds no data for **t2m**, since a pressure level is matched only to variables stored one per level, as described above.
 
-Only a single vertical level can be requested for each field. A range of levels, such as **"P1000-500"**, results in an error.
+Only a single vertical level can be requested for each field. A range of levels, such as **"P1000-500"**, **"L1-3"**, or **"(0,*,1:3)"**, results in an error.
 
 The following PointStat forecast fields read the fourth model level of **theta** from an MPAS output file:
 
@@ -132,7 +132,7 @@ The following read **u_in_w3** from an LFRic file on pressure levels, the first 
 
 .. note::
 
-  Prior to version 13.0.0, a level string which did not select a vertical level of a variable with a vertical dimension, such as **"L3"** for MPAS **theta**, silently read the first vertical level (index 0) instead of resulting in an error, and a GRIB-style pressure level such as **"P500"** failed with a message that no data was found. Configurations which relied on this must request the vertical level explicitly, for example **"(0,*,0)"** for the first MPAS model level.
+  Prior to version 13.0.0, a level string which did not select a vertical level of a variable with a vertical dimension, such as **"L3"** or an empty level string for MPAS **theta**, silently read the first vertical level (index 0) instead of resulting in an error, and a GRIB-style pressure level such as **"P500"** failed with a message that no data was found. Configurations which relied on this must request the vertical level explicitly, for example **"(0,*,0)"** for the first MPAS model level.
 
 .. _ugrid_interpolation:
 
