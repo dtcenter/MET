@@ -367,8 +367,9 @@ MET Version 13.0.0 Upgrade Instructions
       grid cells, where N is the number of points defined by "width" and "shape" (the
       width x width closest cells for BILIN). Point-Stat supports MIN, MAX, MEDIAN, UW_MEAN,
       DW_MEAN, AW_MEAN, BILIN, BEST, and HiRA, and Grid-Stat supports MIN, MAX, MEDIAN, UW_MEAN,
-      and AW_MEAN for smoothing. Setting "ugrid_max_distance_km" is recommended to limit the
-      closest cells. See :ref:`ugrid_interpolation`.
+      and AW_MEAN for smoothing. Setting "ugrid_max_distance_km" is recommended to skip the
+      observations beyond the edge of a regional UGRID. It applies only to the closest cell, so
+      it does not limit the N closest cells. See :ref:`ugrid_interpolation`.
 
     * For UGRIDs, the following settings, which were previously accepted, now result in an error
       when the configuration is processed: unsupported "interp" methods (for example, LS_FIT,
