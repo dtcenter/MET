@@ -395,12 +395,13 @@ MET Version 13.0.0 Upgrade Instructions
     * For UGRID variables with a vertical dimension, such as MPAS "theta", the "level" entry
       must select the vertical level using the NetCDF notation, either by index, as in
       "(0,*,3)", or by vertical coordinate value, as in "(@500,*)". Level strings which do not
-      select a vertical level, such as "L3", "Z2", "P500", or a bare number, previously read
-      the first vertical level (index 0) silently, or found no data for "P" levels, and now
-      result in an error. To reproduce the earlier output, replace them with the index of the
-      first level, such as "(0,*,0)" for MPAS. The GRIB-style level strings still apply to
-      variables with no vertical dimension, such as "t2m", and to files with one variable per
-      level, such as "temperature_500hPa". See :ref:`ugrid_levels`.
+      select a vertical level, such as "L3", "Z2", "P500", a bare number, or an empty string,
+      previously read the first vertical level (index 0) silently, or found no data for "P"
+      levels, and now result in an error. To reproduce the earlier output, replace them with
+      the index of the first level, such as "(0,*,0)" for MPAS. The GRIB-style level strings
+      still apply to files with one variable per level, such as "temperature_500hPa", and,
+      other than "P" levels, to variables with no vertical dimension, such as "t2m". See
+      :ref:`ugrid_levels`.
 
   * ConfigConstants configuration file
 
