@@ -434,9 +434,9 @@
     "last_status": "ok"
   },
   "https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.met-v13.0.tgz": {
-    "last_seen": "2026-12-28T17:03:16Z",
-    "last_checked": "2026-12-28T17:03:16Z",
-    "last_success": "2026-12-28T17:03:16Z",
+    "last_seen": "2026-12-28T17:03:18Z",
+    "last_checked": "2026-12-28T17:03:18Z",
+    "last_success": "2026-12-28T17:03:18Z",
     "failure_count": 0,
     "last_status": "ok"
   },
@@ -1183,9 +1183,9 @@
     "last_status": "ok"
   },
   "https://github.com/dtcenter/MET/tree/main_v13.0/internal/scripts/installation/config": {
-    "last_seen": "2026-12-28T17:03:16Z",
-    "last_checked": "2026-12-28T17:03:16Z",
-    "last_success": "2026-12-28T17:03:16Z",
+    "last_seen": "2026-12-28T17:03:18Z",
+    "last_checked": "2026-12-28T17:03:18Z",
+    "last_success": "2026-12-28T17:03:18Z",
     "failure_count": 0,
     "last_status": "ok"
   },
@@ -1458,9 +1458,9 @@
     "last_status": "ok"
   },
   "https://raw.githubusercontent.com/dtcenter/MET/main_v13.0/internal/scripts/installation/compile_MET_all.sh": {
-    "last_seen": "2026-12-28T17:03:16Z",
-    "last_checked": "2026-12-28T17:03:16Z",
-    "last_success": "2026-12-28T17:03:16Z",
+    "last_seen": "2026-12-28T17:03:18Z",
+    "last_checked": "2026-12-28T17:03:18Z",
+    "last_success": "2026-12-28T17:03:18Z",
     "failure_count": 0,
     "last_status": "ok"
   },
