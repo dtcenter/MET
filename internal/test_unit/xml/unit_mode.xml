@@ -42,6 +42,7 @@
     </output>
   </test>
 
+  <!-- MET #3657 use -compress 1 to confirm that MODE does not abort when compressing scalar variables -->
   <test name="mode_NO_MERGE">
     <exec>&MET_BIN;/mode</exec>
     <env>
