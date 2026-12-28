@@ -56,6 +56,7 @@
       &OUTPUT_DIR;/pcp_combine/arw-tom-gep0_2012040912_F030_APCP06.nc \
       &DATA_DIR_OBS;/stage4_hmt/stage4_2012041018_06h.grib \
       &CONFIG_DIR;/MODEConfig_hmt \
+      -compress 1 \
       -outdir &OUTPUT_DIR;/mode -v 1
     </param>
     <output>

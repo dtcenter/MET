@@ -53,6 +53,7 @@
               &DATA_DIR_OBS;/stage4_hmt/stage4_2012041000_06h.grib \
       -out    &OUTPUT_DIR;/series_analysis/series_analysis_CMD_LINE_APCP_06_2012040900_to_2012041000.nc \
       -config &CONFIG_DIR;/SeriesAnalysisConfig \
+      -compress 1 \
       -v 1
     </param>
     <output>
