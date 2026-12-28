@@ -454,13 +454,20 @@ void UnstructuredData::closest_faces(double lat, double lon, int n,
 
    IndexKDTree::ValueList neighbor = closest_points(lat, lon, n, alt_m);
 
+   if (neighbor.empty()) {
+      if(mlog.verbosity_level() >= UGRID_DEBUG_LEVEL) mlog
+           << Debug(UGRID_DEBUG_LEVEL) << "UnstructuredData::closest_faces() "
+           << "input=(" << lat << ", " << lon << ") found no faces\n";
+      return;
+   }
+
    // The point is off the mesh when its closest face is beyond the max distance
-   if (neighbor.empty() || !is_in_distance(neighbor[0].distance()/1000.)) {
+   if (!is_in_distance(neighbor[0].distance()/1000.)) {
       if(mlog.verbosity_level() >= UGRID_DEBUG_LEVEL) mlog
            << Debug(UGRID_DEBUG_LEVEL) << "UnstructuredData::closest_faces() "
            << "input=(" << lat << ", " << lon << ") rejected, the closest face is "
-           << (neighbor.empty() ? bad_data_double : neighbor[0].distance()/1000.)
-           << " km away, beyond the max distance of " << max_distance_km << " km\n";
+           << neighbor[0].distance()/1000. << " km away, beyond the max distance of "
+           << max_distance_km << " km\n";
       return;
    }
 
@@ -507,7 +514,8 @@ void UnstructuredData::closest_faces(double lat, double lon, int n,
 // The n closest faces of every face, used to smooth the gridded field.
 // Only the face indices are stored. The closest faces are sorted by
 // distance, so the first n faces of a table built for a larger n are the
-// n closest faces. Each face is its own closest face, so every row is full.
+// n closest faces. Each face is its own closest face, so every row is full
+// unless n exceeds the number of faces, which leaves the rest of each row -1.
 // The table is cached and rebuilt only when a larger n is requested.
 
 const UGridNeighborTable &UnstructuredData::neighbor_table(int n) const {
