@@ -94,8 +94,8 @@ void compute_cntinfo(const SL1L2Info &s, CNTInfo &cnt_info) {
       }
 
       // Compute mean squared error skill score
-      double den = cnt_info.ostdev.v * cnt_info.ostdev.v;
-      if(!is_bad_data(cnt_info.mse.v) && !is_eq(den, 0.0)) {
+      if(double den = cnt_info.ostdev.v * cnt_info.ostdev.v;
+         !is_bad_data(cnt_info.mse.v) && !is_eq(den, 0.0)) {
          cnt_info.msess.v = 1.0 - cnt_info.mse.v / den;
       }
       else {
