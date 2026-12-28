@@ -744,10 +744,12 @@ long MetUGridDataFile::get_vertical_offset(double z_value) const {
 }
 
 ////////////////////////////////////////////////////////////////////////
+//
 // Exit with an error when the requested level does not select one of
 // the vertical levels of a variable with a vertical dimension, rather
 // than silently reading the first vertical level.
 //
+////////////////////////////////////////////////////////////////////////
 
 void MetUGridDataFile::check_vert_level_selected(const VarInfo &vinfo,
                                                  const NcVarInfo *data_var,
@@ -760,7 +762,7 @@ void MetUGridDataFile::check_vert_level_selected(const VarInfo &vinfo,
    int z_cnt = get_dim_size(data_var->var.get(), z_slot);
    if (z_cnt <= 1) return;
 
-   // Build the level notation, such as (0,*,k) for MPAS or (k,*) for LFRic
+   // Build the level notation
    ConcatString idx_str;
    ConcatString val_str;
    for (int idx=0; idx<data_var->Ndims; idx++) {
