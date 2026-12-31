@@ -160,8 +160,9 @@
     </output>
   </test>
 
-  <!-- Cells beyond ugrid_max_distance_km count as missing data for vld_thresh, -->
-  <!-- so some points of the verification grid are bad data.                    -->
+  <!-- MET #3661 ugrid_max_distance_km tests only the closest cell, and then  -->
+  <!-- all N closest cells are used. Every point of the verification grid    -->
+  <!-- lies within 150 km of a cell of this global mesh, so none is bad data. -->
 
   <test name="grid_stat_ugrid_mpas_regrid_median">
     <exec>&MET_BIN;/grid_stat</exec>
@@ -347,6 +348,72 @@
     </param>
     <output>
       <not_exist>&OUTPUT_DIR;/point_stat_ugrid/point_stat_UGRID_MPAS_BAD_INTERP_120000L_20250518_120000V.stat</not_exist>
+    </output>
+  </test>
+
+  <!-- MET #3656 report a ugrid_coordinates_file that does not exist -->
+  <!-- as an error rather than exiting silently.                     -->
+
+  <test name="point_stat_ugrid_mpas_BAD_COORDS">
+    <exec>&MET_BIN;/point_stat</exec>
+    <retval>1</retval>
+    <env>
+      <pair><name>BEG_DS</name>         <value>-1800</value></pair>
+      <pair><name>END_DS</name>         <value>1800</value></pair>
+      <pair><name>OUTPUT_PREFIX</name>  <value>UGRID_MPAS_BAD_COORDS</value></pair>
+    </env>
+    <param> \
+      &DATA_DIR_UGRID;/mpas/diag.2025-05-18_12.00.00.9506.OK.nc \
+      &DATA_DIR_OBS;/point_obs/gdas1.20250518.t12z.prepbufr_modified.nc \
+      &CONFIG_DIR;/PointStatConfig_ugrid_mpas_bad_coords \
+      -outdir &OUTPUT_DIR;/point_stat_ugrid -v 1
+    </param>
+    <output>
+      <not_exist>&OUTPUT_DIR;/point_stat_ugrid/point_stat_UGRID_MPAS_BAD_COORDS_120000L_20250518_120000V.stat</not_exist>
+    </output>
+  </test>
+
+  <!-- MET #3662 reject a level which does not select a vertical level -->
+  <!-- of a 3D variable rather than silently reading the first level.  -->
+  <!-- Both were read as index 0 before the fix and now fail.         -->
+
+  <test name="point_stat_ugrid_mpas_BAD_LEVEL_L">
+    <exec>&MET_BIN;/point_stat</exec>
+    <retval>1</retval>
+    <env>
+      <pair><name>BEG_DS</name>         <value>-1800</value></pair>
+      <pair><name>END_DS</name>         <value>1800</value></pair>
+      <pair><name>FCST_LEVEL</name>     <value>L2</value></pair>
+      <pair><name>OUTPUT_PREFIX</name>  <value>UGRID_MPAS_BAD_LEVEL_L</value></pair>
+    </env>
+    <param> \
+      &DATA_DIR_UGRID;/mpas/mpasout.2012-04-09_12.00.00_reduced.nc \
+      &OUTPUT_DIR;/pb2nc/gdas1.20120409.t12z.prepbufr.nc \
+      &CONFIG_DIR;/PointStatConfig_ugrid_mpas_bad_level \
+      -outdir &OUTPUT_DIR;/point_stat_ugrid -v 1
+    </param>
+    <output>
+      <not_exist>&OUTPUT_DIR;/point_stat_ugrid/point_stat_UGRID_MPAS_BAD_LEVEL_L_120000L_20120409_120000V.stat</not_exist>
+    </output>
+  </test>
+
+  <test name="point_stat_ugrid_mpas_BAD_LEVEL_EMPTY">
+    <exec>&MET_BIN;/point_stat</exec>
+    <retval>1</retval>
+    <env>
+      <pair><name>BEG_DS</name>         <value>-1800</value></pair>
+      <pair><name>END_DS</name>         <value>1800</value></pair>
+      <pair><name>FCST_LEVEL</name>     <value></value></pair>
+      <pair><name>OUTPUT_PREFIX</name>  <value>UGRID_MPAS_BAD_LEVEL_EMPTY</value></pair>
+    </env>
+    <param> \
+      &DATA_DIR_UGRID;/mpas/mpasout.2012-04-09_12.00.00_reduced.nc \
+      &OUTPUT_DIR;/pb2nc/gdas1.20120409.t12z.prepbufr.nc \
+      &CONFIG_DIR;/PointStatConfig_ugrid_mpas_bad_level \
+      -outdir &OUTPUT_DIR;/point_stat_ugrid -v 1
+    </param>
+    <output>
+      <not_exist>&OUTPUT_DIR;/point_stat_ugrid/point_stat_UGRID_MPAS_BAD_LEVEL_EMPTY_120000L_20120409_120000V.stat</not_exist>
     </output>
   </test>
 

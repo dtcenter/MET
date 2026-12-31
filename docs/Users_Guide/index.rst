@@ -83,12 +83,3 @@ The National Center for Atmospheric Research (NCAR) is sponsored by NSF. The DTC
   appendixF
   appendixG
   appendixH
-
-.. only:: html
-
-  Indices and tables
-  ==================
-
-  * :ref:`genindex`
-  * :ref:`search`
-

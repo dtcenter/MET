@@ -334,7 +334,13 @@ static void process_command_line(int argc, char **argv) {
             ConcatString coordinate_file = ugrid_mtddf->coordinate_file();
             ugrid_nc = (!coordinate_file.empty()) ? coordinate_file : fcst_file;
          }
-         ugrid_mtddf->open_metadata(ugrid_nc.c_str());
+         if (!ugrid_mtddf->open_metadata(ugrid_nc.c_str())) {
+            mlog << Error << "\n" << method_name
+                 << "trouble reading the UGRID coordinates from \"" << ugrid_nc
+                 << "\". Check the \"" << conf_key_ugrid_coordinates_file
+                 << "\" configuration option.\n\n";
+            exit(1);
+         }
          mlog << Debug(9) << method_name
               << "ugrid_coordinate_nc: " << ugrid_nc
               << "  ugrid_max_distance_km: " << conf_info.ugrid_max_distance_km << "\n";

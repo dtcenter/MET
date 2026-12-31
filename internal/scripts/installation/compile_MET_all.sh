@@ -95,6 +95,76 @@ function run_cmd_no_exit {
   return $ret
 }
 
+# Patch NCEPLIBS-bufr to work around a GNU Fortran 14/15 defect that
+# breaks compressed BUFR encoding (dtcenter/MET#3590).
+function patch_bufrlib_gfortran {
+  local fc_major
+  if [[ -z "${FC}" ]] || ! "${FC}" --version 2>/dev/null | head -1 | grep -q "GNU Fortran"; then
+    return 0
+  fi
+  fc_major=$("${FC}" -dumpversion 2>/dev/null | cut -d'.' -f1)
+  if [[ "${fc_major}" != "14" && "${fc_major}" != "15" ]]; then
+    return 0
+  fi
+
+  local src=$1/src
+  if ! grep -q '^  character\*(:), allocatable :: catx(:,:)$' ${src}/modules_arrs.F90 || \
+     ! grep -q '^  character\*(:), allocatable :: cstr(:)$'   ${src}/modules_arrs.F90; then
+    echo "WARNING: Not patching bufrlib for GNU Fortran ${fc_major} since its source does not match the expected version."
+    return 0
+  fi
+
+  echo "Patching bufrlib to work around a GNU Fortran ${fc_major} defect in compressed BUFR encoding (dtcenter/MET#3590)."
+  sed -i.orig \
+    -e 's/^  character\*(:), allocatable :: catx(:,:)$/  type catx_t; character*(:), allocatable :: catx(:,:); end type catx_t; type(catx_t) :: cmprs/' \
+    -e 's/^  character\*(:), allocatable :: cstr(:)$/  type cstr_t; character*(:), allocatable :: cstr(:); end type cstr_t; type(cstr_t) :: cmprx/' \
+    ${src}/modules_arrs.F90
+  sed -i.orig \
+    -e 's/:: catx(/:: cmprs%catx(/' -e 's/deallocate( catx )/deallocate( cmprs%catx )/' \
+    -e 's/:: cstr(/:: cmprx%cstr(/' -e 's/deallocate( cstr )/deallocate( cmprx%cstr )/' \
+    ${src}/arallocf.F90
+  sed -i.orig -e 's/catx(/cmprs%catx(/g' -e 's/cstr(/cmprx%cstr(/g' ${src}/compress.F90
+  sed -i.orig -e 's/catx(/cmprs%catx(/g' ${src}/readwriteval.F90
+
+  # Confirm that every reference to catx and cstr was rewritten
+  local nchk=$(cat ${src}/modules_arrs.F90 ${src}/arallocf.F90 ${src}/compress.F90 ${src}/readwriteval.F90 | \
+               grep -c 'cmprs%catx\|cmprx%cstr\|type(catx_t)\|type(cstr_t)')
+  if [[ ${nchk} -ne 14 ]]; then
+    echo "ERROR: Patching bufrlib for GNU Fortran ${fc_major} changed ${nchk} lines rather than the 14 expected." >&2
+    exit 1
+  fi
+}
+
+# Patch NCEPLIBS-g2c to decode 17 to 24 bit CCSDS/AEC compressed GRIB2
+# data packed in 3 bytes per value (NOAA-EMC/NCEPLIBS-g2c#617).
+function patch_g2c_aec_3byte {
+  local src=$1/src/aecunpack.c
+  if [[ ! -f "${src}" ]] || grep -q 'AEC_DATA_3BYTE' "${src}"; then
+    return 0
+  fi
+  if ! grep -q '^        if (nbytes == 3)$' "${src}" || \
+     ! grep -q 'ccsds_flags = idrstmpl\[5\];' "${src}" || \
+     ! grep -q -e '^#include "grib2_int.h"$' -e '^#include <libaec.h>$' "${src}"; then
+    echo "WARNING: Not patching g2c for 24-bit CCSDS/AEC data since its source does not match the expected version."
+    return 0
+  fi
+
+  echo "Patching g2c to decode 24-bit CCSDS/AEC compressed GRIB2 data (dtcenter/MET#3399)."
+  local sed_args=(-e 's/^        if (nbytes == 3)$/        if (nbytes == 3 \&\& !(ccsds_flags \& AEC_DATA_3BYTE))/')
+  if ! grep -q '^#include <libaec.h>$' "${src}"; then
+    sed_args+=(-e 's/^#include "grib2_int.h"$/&\
+#include <libaec.h>/')
+  fi
+  sed -i.orig "${sed_args[@]}" "${src}"
+
+  # Confirm that the header is included and the condition was rewritten
+  if ! grep -q '^#include <libaec.h>$' "${src}" || \
+     ! grep -q '^        if (nbytes == 3 && !(ccsds_flags & AEC_DATA_3BYTE))$' "${src}"; then
+    echo "ERROR: Patching g2c for 24-bit CCSDS/AEC data did not produce the expected source." >&2
+    exit 1
+  fi
+}
+
 if [[ -z $1 ]]; then
   echo
   echo "No environment configuration file provided (e.g. install_met_env.<machine_name>). Starting compilation with current environment."
@@ -546,6 +616,7 @@ if [[ $COMPILE_BUFRLIB -eq 1 ]]; then
   export SOURCE_DIR=${dir[0]}
   cd $SOURCE_DIR
   echo "cd `pwd`"
+  patch_bufrlib_gfortran ${SOURCE_DIR}
   run_cmd "mkdir build"
   export BUILD_DIR=${SOURCE_DIR}/build
   run_cmd "cmake -H${SOURCE_DIR} -B${BUILD_DIR} -DCMAKE_INSTALL_PREFIX=${LIB_DIR} -DCMAKE_BUILD_TYPE=Debug -DBUILD_UTILS=OFF > $(pwd)/bufr.cmake.log 2>&1"
@@ -670,6 +741,7 @@ if [[ $COMPILE_G2CLIB -eq 1 ]]; then
   tar -xf ${TAR_DIR}/g2clib-*.tar.gz -C ${LIB_DIR}/g2clib
   cd ${LIB_DIR}/g2clib/NCEP*
   echo "cd `pwd`"
+  patch_g2c_aec_3byte $(pwd)
   run_cmd "mkdir build; cd build"
   run_cmd "cmake -DUSE_AEC=YES -DCMAKE_INSTALL_PREFIX=${LIB_DIR} -DCMAKE_PREFIX_PATH=${LIB_DIR} .. > $(pwd)/g2c.cmake.log 2>&1"
   run_cmd "make ${MAKE_ARGS} > $(pwd)/g2c.make.log 2>&1"
@@ -937,7 +1009,6 @@ export CFLAGS
 export CXXFLAGS
 
 export LIBS="${LIBS} -lhdf5_hl -lhdf5 -lz"
-export MET_FONT_DIR=${TEST_BASE}/fonts
 
 echo "MET Configuration settings..."
 printenv | egrep "^MET_" | sed -r 's/^/export /g'

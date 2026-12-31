@@ -15,7 +15,7 @@ environment and hardware that MET is being installed on as it has options
 that are dependent on compiler usage, modulefiles, etc.
 
 There are multiple supported methods for installing MET: using a provided
-compilation script, Docker instances, and Apptainer instances.
+compilation script, Conda, Docker instances, and Apptainer instances.
 All of these methods will be described below. The recommended method is
 using the provided
 :ref:`compile_script_install`.
@@ -51,7 +51,15 @@ The following libraries are conditionally required, depending on the intended
 verification use and compiler language:
 
 * `GRIB2C <https://github.com/NOAA-EMC/NCEPLIBS-g2c>`_
-  Library (with dependencies Z, PNG, AEC, JASPER), if compiling GRIB2 support
+  Library (with dependencies Z, PNG, AEC, JASPER), if compiling GRIB2 support.
+  NCEPLIBS-g2c versions through 2.3.0 decode GRIB2 fields with CCSDS
+  compression at 17 to 24 bits per value incorrectly
+  (`NCEPLIBS-g2c#617 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/issues/617>`_).
+  The upstream fix,
+  `NCEPLIBS-g2c#633 <https://github.com/NOAA-EMC/NCEPLIBS-g2c/pull/633>`_,
+  is not yet in a release. Until it is, the compile_MET_all.sh script patches
+  the library to correct this, but a separately installed GRIB2C library is
+  not patched.
 * `Python <https://docs.python.org/3/>`_ Libraries,
   if compiling support for Python embedding
 * `ecKit <https://github.com/ecmwf/eckit>`_
@@ -97,20 +105,34 @@ if desired, all
 of the external library dependencies required for running the system on various
 platforms. There are some required environment variables that need to be set
 before running the script and some optional environment variables, both of
-which are described below. The script relies on a **tar_files.tgz** file, which
+which are described below. The script relies on a bundle of tar files, which
 contains all of the required and optional library packages for MET but not
 MET itself. A separate command will be used to pull down the latest version of
-MET in **tar_files.tgz**
-format from GitHub, which the script will then install.
+MET in **.tar.gz** format from GitHub, which the script will then install.
+
+The library versions that MET requires change from one release to the next, so
+a separate bundle is provided for each MET version. Use the bundle that matches
+the version of MET being installed:
+
+* For an official MET release or a release candidate (rcN), download
+  **tar_files.met-vX.Y.tgz**, where X.Y is the major and minor version of MET
+  (e.g., **tar_files.met-v13.0.tgz** for MET 13.0.0, its release candidates,
+  and its bugfix releases).
+* For a beta version of MET (betaN) or the *develop* branch, download `tar_files.met-base-develop.tgz <https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.met-base-develop.tgz>`_,
+  which contains the libraries the development version requires.
+
+Do not use the unversioned **tar_files.tgz** bundle. It is not updated for
+each release and may contain library versions that are not compatible with
+this version of MET.
 
 To begin, create and change to a directory where the latest version of MET will be
 installed. Assuming that the following guidance uses “/d1” as the parent directory,
 a suggested format is a path to a “met” directory, followed by the version number
 subdirectory (e.g., /d1/met/13.0.0).
 Next, download the
-`compile_MET_all.sh <https://raw.githubusercontent.com/dtcenter/MET/HEAD/internal/scripts/installation/compile_MET_all.sh>`_
+`compile_MET_all.sh <https://raw.githubusercontent.com/dtcenter/MET/main_v13.0/internal/scripts/installation/compile_MET_all.sh>`_
 script and
-`tar_files.tgz <https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.tgz>`_
+`tar_files.met-v13.0.tgz <https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.met-v13.0.tgz>`_
 file and place both of these files in the
 new directory. These files are available either
 through using the hyperlinks provided or by entering the following commands in
@@ -118,14 +140,14 @@ the terminal while in the directory MET will be installed in:
 
 .. code-block:: ini
 
-  wget https://raw.githubusercontent.com/dtcenter/MET/HEAD/internal/scripts/installation/compile_MET_all.sh
-  wget https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.tgz
+  wget https://raw.githubusercontent.com/dtcenter/MET/main_v13.0/internal/scripts/installation/compile_MET_all.sh
+  wget https://dtcenter.ucar.edu/dfiles/code/METplus/MET/installation/tar_files.met-v13.0.tgz
 
 The tar files will need to be extracted in the MET installation directory:
 
 .. code-block:: ini
 
-  tar -zxf tar_files.tgz
+  tar -zxf tar_files.met-v13.0.tgz
 
 To make the compilation script into an executable, change the permissions to the following:
 
@@ -170,7 +192,7 @@ environment variables is in an environment configuration file
 configuration file to start with (**install_met_env.generic_gnu**),
 as well as the environment configuration files used on HPCs at NCAR and NOAA,
 can be found in the `MET GitHub repository <https://github.com/dtcenter/MET>`_ in the
-`scripts/installation/config <https://github.com/dtcenter/MET/tree/HEAD/internal/scripts/installation/config>`_
+`scripts/installation/config <https://github.com/dtcenter/MET/tree/main_v13.0/internal/scripts/installation/config>`_
 directory.
 
 .. note:: Starting with MET-12.0.0, C++17 is the default C++ standard for MET due to the requirements of its dependent libraries. However, MET itself only makes use of C++11 features.
@@ -194,7 +216,7 @@ Environment Variable Descriptions
   **TEST_BASE** – Format is */d1/met/13.0.0*. This is the MET
   installation directory that was created
   at the beginning of :numref:`compile_script_install` and contains the
-  **compile_MET_all.sh** script, **tar_files.tgz**,
+  **compile_MET_all.sh** script, **tar_files.met-v13.0.tgz**,
   and the *tar_files* directory from the untar command.
 
   **COMPILER** – Format is *compiler_version* (e.g., gnu_8.3.0). For the GNU family of compilers,
@@ -467,6 +489,57 @@ Next, review previously asked questions on the installation topic in
 Users are welcome to post any questions they might have that have not been asked.
 Finally, consider one of the remaining installation methods for MET,
 as these may prove more successful.
+
+.. _conda_install:
+
+Using Conda for Installing MET
+==============================
+
+The MET executables are available from the
+`conda-forge <https://conda-forge.org/>`_ channel for installation using
+Conda or Mamba. MET is not distributed as a package of its own. It is
+included in the **metplus** package, which installs the MET executables
+along with the METplus wrappers. The package is built for Linux and macOS.
+It is not available for Windows.
+
+The version of MET in the **metplus** package is the version paired with
+that METplus release, so it may not be the latest MET release. Check the
+`METplus package overview on Anaconda.org <https://anaconda.org/channels/conda-forge/packages/metplus/overview>`_
+for the versions that are available and the supported Python versions.
+
+Create a new Conda environment (optional):
+
+.. code-block:: bash
+
+  conda create --name metplus_env python=3.12
+
+Activate the new environment or an existing one:
+
+.. code-block:: bash
+
+  conda activate metplus_env
+
+Install the **metplus** package from the **conda-forge** channel:
+
+.. code-block:: bash
+
+  conda install -c conda-forge metplus
+
+Activating the environment places the MET executables on the
+:code:`PATH` and sets the **MET_BASE** environment variable, so the MET
+tools can be run directly:
+
+.. code-block:: bash
+
+  plot_data_plane -version
+
+MET is compiled with Python embedding enabled, using the Python installed
+in the environment. Install any packages needed by Python embedding scripts
+into the same environment.
+
+See the
+`Conda section of the METplus Wrappers User's Guide <https://metplus.readthedocs.io/en/latest/Users_Guide/getting_started.html#metplus-conda>`_
+for more information.
 
 Using Docker for Running MET
 ============================
