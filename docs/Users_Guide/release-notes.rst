@@ -18,6 +18,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
        (`#3656 <https://github.com/dtcenter/MET/issues/3656>`_).
      * Apply the NetCDF compression level as intended in all MET tools that support it
        (`#3657 <https://github.com/dtcenter/MET/issues/3657>`_).
+     * **Fix the UGRID reader to reject level strings that do not select a vertical level of a 3D variable instead of silently reading the lowest level**
+       (`#3662 <https://github.com/dtcenter/MET/issues/3662>`_).
 
   .. dropdown:: Repository, build, and test
 
@@ -367,8 +369,9 @@ MET Version 13.0.0 Upgrade Instructions
       grid cells, where N is the number of points defined by "width" and "shape" (the
       width x width closest cells for BILIN). Point-Stat supports MIN, MAX, MEDIAN, UW_MEAN,
       DW_MEAN, AW_MEAN, BILIN, BEST, and HiRA, and Grid-Stat supports MIN, MAX, MEDIAN, UW_MEAN,
-      and AW_MEAN for smoothing. Setting "ugrid_max_distance_km" is recommended to limit the
-      closest cells. See :ref:`ugrid_interpolation`.
+      and AW_MEAN for smoothing. Setting "ugrid_max_distance_km" is recommended to skip the
+      observations beyond the edge of a regional UGRID. It applies only to the closest cell, so
+      it does not limit the N closest cells. See :ref:`ugrid_interpolation`.
 
     * For UGRIDs, the following settings, which were previously accepted, now result in an error
       when the configuration is processed: unsupported "interp" methods (for example, LS_FIT,
@@ -391,6 +394,17 @@ MET Version 13.0.0 Upgrade Instructions
     * For UGRIDs, Point-Stat applies the restrictions on the "interp" methods only when it
       interpolates on the UGRID itself. When "regrid.to_grid" regrids the forecast to a
       structured grid, all of the "interp" methods for structured grids are available.
+
+    * For UGRID variables with a vertical dimension, such as MPAS "theta", the "level" entry
+      must select the vertical level using the NetCDF notation, either by index, as in
+      "(0,*,3)", or by vertical coordinate value, as in "(@500,*)". Level strings which do not
+      select a vertical level, such as "L3", "Z2", "P500", a bare number, or an empty string,
+      previously read the first vertical level (index 0) silently, or found no data for "P"
+      levels, and now result in an error. To reproduce the earlier output, replace them with
+      the index of the first level, such as "(0,*,0)" for MPAS. The GRIB-style level strings
+      still apply to files with one variable per level, such as "temperature_500hPa", and,
+      other than "P" levels, to variables with no vertical dimension, such as "t2m". See
+      :ref:`ugrid_levels`.
 
   * ConfigConstants configuration file
 
