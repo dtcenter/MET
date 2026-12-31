@@ -217,9 +217,3 @@ To cite this documentation in publications, please refer to the MET User's Guide
 
   User's Guide <https://metplus.readthedocs.io/projects/metdataio/en/latest/Users_Guide/index.html>
   Contributor's Guide <https://metplus.readthedocs.io/projects/metdataio/en/latest/Contributors_Guide/index.html>
-
-
-Index
-=====
-
-* :ref:`genindex`

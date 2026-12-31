@@ -12,7 +12,6 @@ LABEL maintainer="John Halley Gotway <johnhg@ucar.edu>"
 #
 ARG SONAR_SCANNER_VERSION=8.1.0.6389
 ARG SONAR_HOST_URL
-ARG SONAR_TOKEN
 ARG SOURCE_BRANCH
 ARG SONAR_REFERENCE_BRANCH
 ARG SONAR_PULLREQUEST_KEY
@@ -22,14 +21,6 @@ ARG SONAR_PULLREQUEST_KEY
 #
 RUN if [ "x${SONAR_HOST_URL}" = "x" ]; then \
       echo "ERROR: SONAR_HOST_URL undefined! Rebuild with \"--build-arg SONAR_HOST_URL={url}\""; \
-      exit 1; \
-    fi
-
-#
-# SONAR_TOKEN is required.
-#
-RUN if [ "x${SONAR_TOKEN}" = "x" ]; then \
-      echo "ERROR: SONAR_TOKEN undefined! Rebuild with \"--build-arg SONAR_TOKEN={token}\""; \
       exit 1; \
     fi
 
@@ -53,7 +44,7 @@ RUN if [ "x${SONAR_REFERENCE_BRANCH}" = "x" ]; then \
       echo "Build Argument SONAR_REFERENCE_BRANCH=${SONAR_REFERENCE_BRANCH}"; \
     fi
 
-# Empty for a branch scan, the pull request number for a pull request scan
+# Set only for pull request scans
 ENV SONAR_PULLREQUEST_KEY=${SONAR_PULLREQUEST_KEY}
 
 ENV MET_GIT_NAME=${SOURCE_BRANCH}
@@ -89,6 +80,7 @@ RUN if [ ! -e "${MET_REPO_DIR}/configure.ac" ]; then \
     exit 1; \
   fi
 
-RUN \
+# Mount SONAR_TOKEN as a secret so it stays out of the build log and image
+RUN --mount=type=secret,id=SONAR_TOKEN,env=SONAR_TOKEN,required=true \
     echo "Build MET for SonarQube" &&\
     (cd ${MET_REPO_DIR} && internal/scripts/docker/build_met_sonarqube.sh)

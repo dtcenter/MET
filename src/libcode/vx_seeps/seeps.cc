@@ -375,7 +375,16 @@ std::unique_ptr<SeepsRecord> SeepsClimo::get_record(int sid, int month, int hour
       }
       if (nullptr != climo_record) {
          double p1 = climo_record->p1[month-1];
-         if (check_seeps_p1_thresh(p1)) {
+         double t1 = climo_record->t1[month-1];
+         double t2 = climo_record->t2[month-1];
+
+         // MET #3642: Skip stations with missing climatology values
+         if (is_bad_data(p1) || is_bad_data(t1) || is_bad_data(t2)) {
+            mlog << Debug(7) << method_name
+                 << "skipped for missing climatology p1=" << p1
+                 << ", t1=" << t1 << ", t2=" << t2 << "\n";
+         }
+         else if (check_seeps_p1_thresh(p1)) {
             record = std::make_unique<SeepsRecord>();
             record->sid = climo_record->sid;
             record->lat = climo_record->lat;
@@ -399,7 +408,7 @@ std::unique_ptr<SeepsRecord> SeepsClimo::get_record(int sid, int month, int hour
                      << record->scores[idx] << "\n";
             }
          }
-         else if (!is_eq(p1, bad_data_double)) {
+         else {
             increase_filtered_count();
             mlog << Debug(7) << method_name
                  << "filtered by threshold p1="
@@ -767,27 +776,35 @@ std::unique_ptr<SeepsScore> SeepsClimoGrid::get_record(int ix, int iy,
    std::unique_ptr<SeepsScore> seeps_record;
    const char *method_name = "SeepsClimoGrid::get_record() -> ";
 
-   if (!is_eq(p_fcst, -9999.0) && !is_eq(p_obs, -9999.0)) {
+   if (!is_bad_data(p_fcst) && !is_bad_data(p_obs)) {
       int offset = iy * nx + ix;
       double p1 = p1_buf[offset];
+      double t1 = t1_buf[offset];
+      double t2 = t2_buf[offset];
 
-      if (check_seeps_p1_thresh(p1)) {
+      // MET #3642: Skip grid points with missing climatology values
+      if (is_bad_data(p1) || is_bad_data(t1) || is_bad_data(t2)) {
+         mlog << Debug(7) << method_name
+              << "skipped for missing climatology p1=" << p1
+              << ", t1=" << t1 << ", t2=" << t2 << "\n";
+      }
+      else if (check_seeps_p1_thresh(p1)) {
          // Determine location in contingency table
-         int ic = seeps_category(p_obs,  t1_buf[offset], t2_buf[offset]);
-         int jc = seeps_category(p_fcst, t1_buf[offset], t2_buf[offset]);
+         int ic = seeps_category(p_obs,  t1, t2);
+         int jc = seeps_category(p_fcst, t1, t2);
          double score = get_seeps_score(offset, ic, jc);
 
          seeps_record = std::make_unique<SeepsScore>();
          seeps_record->obs_cat = ic;
          seeps_record->fcst_cat = jc;
          seeps_record->s_idx = (jc*3)+ic;
-         seeps_record->p1 = p1_buf[offset];
+         seeps_record->p1 = p1;
          seeps_record->p2 = p2_buf[offset];
-         seeps_record->t1 = t1_buf[offset];
-         seeps_record->t2 = t2_buf[offset];
+         seeps_record->t1 = t1;
+         seeps_record->t2 = t2;
          seeps_record->score = score;
       }
-      else if (~is_eq(p1, bad_data_double)) {
+      else {
          increase_filtered_count();
          mlog << Debug(7) << method_name
               << " filtered by threshold p1="

@@ -1,0 +1,39 @@
+////////////////////////////////////////////////////////////////////////////////
+//
+// Point-Stat configuration file.
+//
+// For additional information, please see the MET User's Guide.
+//
+// Negative test: ugrid_coordinates_file names a file that does not exist.
+// Point-Stat should exit with an error naming the file.
+//
+////////////////////////////////////////////////////////////////////////////////
+
+model = "MPAS";
+
+obs_window = {
+   beg = ${BEG_DS};
+   end = ${END_DS};
+}
+
+fcst = {
+   field = [
+      { name = "temperature";  level = "P925";  message_type = "ADPSFC"; }
+   ];
+}
+obs = {
+   field = [
+      { name = "TMP";  level = "P1000-500";  message_type = "ADPSFC"; }
+   ];
+}
+
+output_flag = {
+   sl1l2 = STAT;
+}
+
+output_prefix = "${OUTPUT_PREFIX}";
+
+ugrid_dataset = "mpas";
+ugrid_coordinates_file = "${MET_TEST_INPUT}/ugrid_data/mpas/does_not_exist.nc";
+
+////////////////////////////////////////////////////////////////////////////////

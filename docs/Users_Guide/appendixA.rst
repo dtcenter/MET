@@ -1961,6 +1961,17 @@ Error While Loading Shared Libraries
     gsl lib (for example, */home/user/MET/gsl-2.1/lib*)
     to your LD_LIBRARY_PATH.
 
+  * Alternatively, rebuild MET so that the lib dir is in the rpath of
+    the MET executables, which then find the library without
+    LD_LIBRARY_PATH being set. Add a matching -Wl,-rpath option to
+    LDFLAGS (for example,
+    export LDFLAGS="${LDFLAGS} -Wl,-rpath,/home/user/MET/gsl-2.1/lib"),
+    then run "make clean", reconfigure, and run "make install" again.
+    This applies to every library MET links against, including the
+    Python library used for Python embedding. The compile_MET_all.sh
+    script already adds these rpath options for the library
+    directories it uses, including MET_PYTHON_LIB for Python.
+
 General Troubleshooting
 -----------------------
 

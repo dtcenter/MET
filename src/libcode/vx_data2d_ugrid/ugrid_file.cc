@@ -216,9 +216,10 @@ bool UGridFile::open_metadata(const char * filepath)
 
   mlog << Debug(7) << method_name << "open " << filepath << "\n";
 
+  // Let the caller report the error, as open() does
   if (IS_INVALID_NC_P(_ncMetaFile.get())) {
     close();
-    exit(1);
+    return false;
   }
 
   StringArray dim_names;

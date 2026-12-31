@@ -89,8 +89,7 @@ sed -e "s|SONAR_PROJECT_VERSION|$SONAR_PROJECT_VERSION|" \
     -e "s|SONAR_TOKEN|$SONAR_TOKEN|" \
     $SONAR_PROPERTIES_DIR/$SONAR_PROPERTIES > $SONAR_PROPERTIES
 
-# Scan a pull request as a pull request when its number is known, so that new
-# code is the diff against the base and issue statuses transfer on merge.
+# Scan pull requests in pull request mode so issue statuses carry over on merge
 if [[ -n "${SONAR_PULLREQUEST_KEY}" ]]; then
   echo "Scanning pull request ${SONAR_PULLREQUEST_KEY}: ${MET_GIT_NAME} into ${SONAR_REFERENCE_BRANCH}"
   echo "sonar.pullrequest.key=${SONAR_PULLREQUEST_KEY}" >> $SONAR_PROPERTIES

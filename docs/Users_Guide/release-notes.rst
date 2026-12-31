@@ -14,14 +14,41 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
   .. dropdown:: Bugfixes
 
+     * Fix Point-Stat, Grid-Stat, Plot-Point-Obs, and Point2Grid to print an error instead of exiting silently when the UGRID coordinates file or the point observation variable IDs are missing
+       (`#3656 <https://github.com/dtcenter/MET/issues/3656>`_).
+     * **Fix the UGRID reader to reject level strings that do not select a vertical level of a 3D variable instead of silently reading the lowest level**
+       (`#3662 <https://github.com/dtcenter/MET/issues/3662>`_).
+
+  .. dropdown:: Repository, build, and test
+
+     * Add instructions for installing MET using Conda to the User's Guide
+       (`#3296 <https://github.com/dtcenter/MET/issues/3296>`_).
+     * Update the installation instructions to download the dependency bundle that matches the MET version being installed
+       (`#3402 <https://github.com/dtcenter/MET/issues/3402>`_).
+     * Link the GRIB2 code tables referenced in the configuration options chapter and remove links to the empty documentation index
+       (`#3421 <https://github.com/dtcenter/MET/issues/3421>`_).
+
+MET Version 13.0.0-rc2 Release Notes (20261211)
+-----------------------------------------------
+
+  .. dropdown:: Bugfixes
+
+     * **Fix compile_MET_all.sh to patch NCEPLIBS-g2c so that it decodes GRIB2 data with 24-bit CCSDS compression correctly**
+       (`#3399 <https://github.com/dtcenter/MET/issues/3399>`_).
+     * Fix slow ASCII2NC, Point-Stat, and Ensemble-Stat processing caused by recompiling regular expressions
+       (`#3580 <https://github.com/dtcenter/MET/issues/3580>`_).
      * Fix the GRIB1 reader so that Pcp-Combine does not match a file missing the requested field
        (`#3585 <https://github.com/dtcenter/MET/issues/3585>`_).
      * **Fix the GRIB1 and GRIB2 readers to reject reduced Gaussian grids instead of reading out of bounds**
        (`#3586 <https://github.com/dtcenter/MET/issues/3586>`_).
+     * Fix compile_MET_all.sh to work around a GNU Fortran 14 and 15 defect that breaks compressed BUFR encoding in NCEPLIBS-bufr
+       (`#3590 <https://github.com/dtcenter/MET/issues/3590>`_).
      * **Fix the regridding from an unstructured grid (UGRID) to use the closest cells**
        (`#3593 <https://github.com/dtcenter/MET/issues/3593>`_).
      * Fix TC-Stat to read the ``event_equal_lead`` configuration file option
        (`#3632 <https://github.com/dtcenter/MET/issues/3632>`_).
+     * Fix Grid-Stat and Point-Stat to skip SEEPS points with missing climatology thresholds
+       (`#3642 <https://github.com/dtcenter/MET/issues/3642>`_).
 
   .. dropdown:: Repository, build, and test
 
@@ -49,7 +76,7 @@ MET Version 13.0.0-rc1 Release Notes (20261116)
        (`#3406 <https://github.com/dtcenter/MET/issues/3406>`_).
      * Improve Ensemble-Stat to more efficiently apply observation error corrections and perturbations
        (`#3426 <https://github.com/dtcenter/MET/issues/3426>`_).
-     * **Enhance Grid-Stat and Ensemble-Stat to normalize the grid_weight_flag = AREA weights to the range (0, 1]**
+     * **Enhance Grid-Stat and Ensemble-Stat to normalize the grid_weight_flag = AREA weights to the range 0 to 1**
        (`#3448 <https://github.com/dtcenter/MET/issues/3448>`_).
      * Rename MET configuration options to avoid names like ``warning`` and ``error``
        (`#3455 <https://github.com/dtcenter/MET/issues/3455>`_).
@@ -340,8 +367,9 @@ MET Version 13.0.0 Upgrade Instructions
       grid cells, where N is the number of points defined by "width" and "shape" (the
       width x width closest cells for BILIN). Point-Stat supports MIN, MAX, MEDIAN, UW_MEAN,
       DW_MEAN, AW_MEAN, BILIN, BEST, and HiRA, and Grid-Stat supports MIN, MAX, MEDIAN, UW_MEAN,
-      and AW_MEAN for smoothing. Setting "ugrid_max_distance_km" is recommended to limit the
-      closest cells. See :ref:`ugrid_interpolation`.
+      and AW_MEAN for smoothing. Setting "ugrid_max_distance_km" is recommended to skip the
+      observations beyond the edge of a regional UGRID. It applies only to the closest cell, so
+      it does not limit the N closest cells. See :ref:`ugrid_interpolation`.
 
     * For UGRIDs, the following settings, which were previously accepted, now result in an error
       when the configuration is processed: unsupported "interp" methods (for example, LS_FIT,
@@ -364,6 +392,17 @@ MET Version 13.0.0 Upgrade Instructions
     * For UGRIDs, Point-Stat applies the restrictions on the "interp" methods only when it
       interpolates on the UGRID itself. When "regrid.to_grid" regrids the forecast to a
       structured grid, all of the "interp" methods for structured grids are available.
+
+    * For UGRID variables with a vertical dimension, such as MPAS "theta", the "level" entry
+      must select the vertical level using the NetCDF notation, either by index, as in
+      "(0,*,3)", or by vertical coordinate value, as in "(@500,*)". Level strings which do not
+      select a vertical level, such as "L3", "Z2", "P500", a bare number, or an empty string,
+      previously read the first vertical level (index 0) silently, or found no data for "P"
+      levels, and now result in an error. To reproduce the earlier output, replace them with
+      the index of the first level, such as "(0,*,0)" for MPAS. The GRIB-style level strings
+      still apply to files with one variable per level, such as "temperature_500hPa", and,
+      other than "P" levels, to variables with no vertical dimension, such as "t2m". See
+      :ref:`ugrid_levels`.
 
   * ConfigConstants configuration file
 

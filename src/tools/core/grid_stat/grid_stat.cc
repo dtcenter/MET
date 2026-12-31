@@ -396,7 +396,13 @@ static void open_ugrid_metadata(Met2dDataFile *mtddf, ConcatString &ugrid_nc,
       ConcatString coordinate_file = ugrid_mtddf->coordinate_file();
       ugrid_nc = (!coordinate_file.empty()) ? coordinate_file : fcst_file;
    }
-   ugrid_mtddf->open_metadata(ugrid_nc.c_str());
+   if(!ugrid_mtddf->open_metadata(ugrid_nc.c_str())) {
+      mlog << Error << "\n" << method_name
+           << label << ": trouble reading the UGRID coordinates from \"" << ugrid_nc
+           << "\". Check the \"" << conf_key_ugrid_coordinates_file
+           << "\" configuration option.\n\n";
+      exit(1);
+   }
 
    mlog << Debug(9) << method_name
         << label << ": ugrid_coordinates_nc: " << ugrid_nc

@@ -20,11 +20,3 @@ Welcome to the Model Evaluation Tools (MET) Contributor's Guide.
   documentation
   templates
   user_support
-
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
-
