@@ -160,8 +160,9 @@
     </output>
   </test>
 
-  <!-- Cells beyond ugrid_max_distance_km count as missing data for vld_thresh, -->
-  <!-- so some points of the verification grid are bad data.                    -->
+  <!-- MET #3661 ugrid_max_distance_km tests only the closest cell, and then  -->
+  <!-- all N closest cells are used. Every point of the verification grid    -->
+  <!-- lies within 150 km of a cell of this global mesh, so none is bad data. -->
 
   <test name="grid_stat_ugrid_mpas_regrid_median">
     <exec>&MET_BIN;/grid_stat</exec>
