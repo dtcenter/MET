@@ -19,6 +19,7 @@
 #include "modis_file.h"
 
 #include "vx_util.h"
+#include "vx_config.h"
 #include "vx_log.h"
 #include "vx_math.h"
 #include "vx_grid.h"
@@ -339,7 +340,15 @@ return;
 ////////////////////////////////////////////////////////////////////////
 
 int get_compress() {
-   return ((compress_level < 0) ? 0 : compress_level);
+
+   // Use MET_NC_COMPRESS or nc_compression if -compress is not set
+   if (compress_level < 0) {
+      MetConfig config;
+      config.read(replace_path(config_const_filename).c_str());
+      compress_level = config.nc_compression();
+   }
+
+   return compress_level;
 }
 
 /////////////////////////////////////////////////

@@ -1796,10 +1796,10 @@ void ModeExecutive::write_obj_netcdf(const ModeNcOutInfo & info)
    fcst_thresh_dim = add_dim(f_out.get(), "fcst_thresh_length", fcst_thresh.length());
    obs_thresh_dim = add_dim(f_out.get(),  "obs_thresh_length",  obs_thresh.length());
 
-   // Add the lat/lon variables
-   if ( info.do_latlon )  write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid);
-
    int deflate_level = info.compress_level;
+
+   // Add the lat/lon variables
+   if ( info.do_latlon )  write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid, deflate_level);
 
    // Define Variables
    if ( info.do_raw ) {

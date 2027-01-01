@@ -2467,11 +2467,11 @@ static void setup_nc_file(const VarInfo *fcst_info,
    // Add the projection information
    write_netcdf_proj(nc_out.get(), grid, lat_dim, lon_dim);
 
-   // Add the lat/lon variables
-   write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid);
-
    int deflate_level = compress_level;
    if (deflate_level < 0) deflate_level = conf_info.get_compression_level();
+
+   // Add the lat/lon variables
+   write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid, deflate_level);
 
    // Add the series length variable
    NcVar var = add_var(nc_out.get(), n_series_var_name, ncInt, deflate_level);

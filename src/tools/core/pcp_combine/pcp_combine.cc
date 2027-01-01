@@ -1469,7 +1469,9 @@ static void open_nc(const Grid &grid) {
    write_netcdf_proj(nc_out.get(), grid, lat_dim, lon_dim);
 
    // Add the lat/lon variables.
-   write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid);
+   int deflate_level = compress_level;
+   if(deflate_level < 0) deflate_level = config.nc_compression();
+   write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid, deflate_level);
 
    return;
 }

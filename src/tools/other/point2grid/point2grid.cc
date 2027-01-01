@@ -1621,7 +1621,7 @@ static void open_nc(const Grid &grid, const ConcatString &run_cs) {
    write_netcdf_proj(nc_out.get(), grid, lat_dim, lon_dim);
 
    // Add the lat/lon variables
-   write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid);
+   write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid, compress_level);
 
    return;
 }
@@ -2767,7 +2767,7 @@ static void save_geostationary_data(const ConcatString &geostationary_file,
       const float *latitudes, const float *longitudes,
       const GoesImagerData &grid_data) {
    bool has_error = false;
-   int deflate_level = 0;
+   int deflate_level = compress_level;
    clock_t start_clock =  clock();
    static const char *method_name = "save_geostationary_data() -> ";
 

@@ -634,15 +634,21 @@ static void setup_nc_file(const GridStatNcOutInfo & nc_info,
    // Add the projection information
    write_netcdf_proj(nc_out.get(), grid, lat_dim, lon_dim);
 
+   // Set the NetCDF compression level
+   int deflate_level = compress_level;
+   if(deflate_level < 0) deflate_level = conf_info.get_compression_level();
+
    // Add the lat/lon variables
    if(nc_info.do_latlon) {
-      write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid);
+      write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid,
+                          deflate_level);
    }
 
    // Add grid weight variable
    if(nc_info.do_weight) {
       write_netcdf_grid_weight(nc_out.get(), &lat_dim, &lon_dim,
-                               conf_info.grid_weight_flag, wgt_dp, &area_dp);
+                               conf_info.grid_weight_flag, wgt_dp, &area_dp,
+                               deflate_level);
    }
 
    return;

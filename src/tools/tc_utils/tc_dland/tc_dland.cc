@@ -46,6 +46,7 @@
 #include "data2d_factory.h"
 #include "vx_grid.h"
 #include "vx_util.h"
+#include "vx_config.h"
 #include "vx_cal.h"
 #include "vx_math.h"
 #include "nc_utils.h"
@@ -233,14 +234,19 @@ void process_distances() {
    mlog << Debug(3) << "Writing NetCDF map projection.\n";
    write_netcdf_proj(f_out.get(), grid, lat_dim, lon_dim);
 
+   // Use MET_NC_COMPRESS or nc_compression if -compress is not set
+   int deflate_level = compress_level;
+   if (deflate_level < 0) {
+      MetConfig config;
+      config.read(replace_path(config_const_filename).c_str());
+      deflate_level = config.nc_compression();
+   }
+
    // Add the lat/lon variables
    if(latlon_flag) {
       mlog << Debug(3) << "Writing NetCDF lat/lon variables.\n";
-      write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid);
+      write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid, deflate_level);
    }
-
-   int deflate_level = compress_level;
-   if (deflate_level < 0) deflate_level = 0;
    
    // Define Variables
    dland_var = add_var(f_out.get(), (string)"dland", ncFloat, lat_dim, lon_dim, deflate_level);
