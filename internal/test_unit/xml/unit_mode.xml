@@ -42,6 +42,7 @@
     </output>
   </test>
 
+  <!-- MET #3657 use -compress 1 to confirm that MODE does not abort when compressing scalar variables -->
   <test name="mode_NO_MERGE">
     <exec>&MET_BIN;/mode</exec>
     <env>
@@ -56,6 +57,7 @@
       &OUTPUT_DIR;/pcp_combine/arw-tom-gep0_2012040912_F030_APCP06.nc \
       &DATA_DIR_OBS;/stage4_hmt/stage4_2012041018_06h.grib \
       &CONFIG_DIR;/MODEConfig_hmt \
+      -compress 1 \
       -outdir &OUTPUT_DIR;/mode -v 1
     </param>
     <output>

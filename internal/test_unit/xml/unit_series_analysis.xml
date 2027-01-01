@@ -18,6 +18,7 @@
   <test_dir>&TEST_DIR;</test_dir>
   <exit_on_fail>true</exit_on_fail>
 
+  <!-- MET #3657 use -compress 1 to confirm that Series-Analysis does not abort when compressing scalar variables -->
   <test name="series_analysis_CMD_LINE">
     <exec>&MET_BIN;/series_analysis</exec>
     <env>
@@ -53,6 +54,7 @@
               &DATA_DIR_OBS;/stage4_hmt/stage4_2012041000_06h.grib \
       -out    &OUTPUT_DIR;/series_analysis/series_analysis_CMD_LINE_APCP_06_2012040900_to_2012041000.nc \
       -config &CONFIG_DIR;/SeriesAnalysisConfig \
+      -compress 1 \
       -v 1
     </param>
     <output>

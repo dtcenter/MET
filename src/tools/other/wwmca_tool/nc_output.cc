@@ -87,14 +87,14 @@ void WwmcaRegridder::do_output(const char * output_filename)
    //  lat/lon variables
    //
 
-   write_netcdf_latlon(ncfile.get(), &lat_dim, &lon_dim, *ToGrid);
+   int deflate_level = get_compress();
+   if (deflate_level < 0) deflate_level = Config->nc_compression();
+
+   write_netcdf_latlon(ncfile.get(), &lat_dim, &lon_dim, *ToGrid, deflate_level);
 
    //
    //  variable attributes
    //
-
-   int deflate_level = get_compress();
-   if (deflate_level < 0) deflate_level = Config->nc_compression();
 
    s = Config->lookup_string(conf_key_variable_name);
    
