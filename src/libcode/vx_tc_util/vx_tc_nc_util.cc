@@ -416,15 +416,15 @@ void def_tc_lead_time(NcFile* nc_out,
 
 void def_tc_lat_lon(NcFile* nc_out,
     const NcDim& track_point_dim, const NcDim& range_dim, const NcDim& azimuth_dim,
-    NcVar& lat_var, NcVar& lon_var) {
+    NcVar& lat_var, NcVar& lon_var, const int deflate_level) {
 
     vector<NcDim> dims;
     dims.emplace_back(track_point_dim);
     dims.emplace_back(range_dim);
     dims.emplace_back(azimuth_dim);
 
-    lat_var = nc_out->addVar("lat", ncDouble, dims);
-    lon_var = nc_out->addVar("lon", ncDouble, dims);
+    lat_var = add_var(nc_out, "lat", ncDouble, dims, deflate_level);
+    lon_var = add_var(nc_out, "lon", ncDouble, dims, deflate_level);
 
     // Add attributes
     add_att(&lat_var, "long_name", "Latitude");
@@ -521,7 +521,7 @@ void def_tc_variables(NcFile* nc_out,
     map<string, string> variable_units,
     const NcDim& track_point_dim, const NcDim& pressure_dim,
     const NcDim& range_dim, const NcDim& azimuth_dim,
-    map<string, NcVar>& data_vars) {
+    map<string, NcVar>& data_vars, const int deflate_level) {
 
     vector<NcDim> dims;
     dims.emplace_back(track_point_dim);
@@ -544,14 +544,14 @@ void def_tc_variables(NcFile* nc_out,
         string units = variable_units[i->first];
 
         if (has_pressure_level(levels)) {
-            data_var = nc_out->addVar(
-                var_name, ncDouble, dims_3d);
+            data_var = add_var(nc_out,
+                var_name, ncDouble, dims_3d, deflate_level);
             add_att(&data_var, "long_name", long_name);
             add_att(&data_var, "units", units);
             add_att(&data_var, "_FillValue", bad_data_double);
         } else {
-            data_var = nc_out->addVar(
-                var_name, ncDouble, dims);
+            data_var = add_var(nc_out,
+                var_name, ncDouble, dims, deflate_level);
             add_att(&data_var, "long_name", long_name);
             add_att(&data_var, "units", units);
             add_att(&data_var, "_FillValue", bad_data_double);

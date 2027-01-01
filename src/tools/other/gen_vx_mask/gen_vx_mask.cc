@@ -1610,8 +1610,11 @@ static void write_netcdf(const DataPlane &dp) {
    // Add the projection information
    write_netcdf_proj(f_out.get(), grid, lat_dim, lon_dim);
 
+   int deflate_level = compress_level;
+   if (deflate_level < 0) deflate_level = global_config.nc_compression();
+
    // Add the lat/lon variables
-   write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid);
+   write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid, deflate_level);
 
    // Set the mask_name, if not already set
    if(mask_name.empty()) {
@@ -1629,9 +1632,6 @@ static void write_netcdf(const DataPlane &dp) {
          mask_name << "_mask";
       }
    }
-
-   int deflate_level = compress_level;
-   if (deflate_level < 0) deflate_level = global_config.nc_compression();
 
    // Define Variables
    mask_var = add_var(f_out.get(), string(mask_name), ncFloat, lat_dim, lon_dim, deflate_level);

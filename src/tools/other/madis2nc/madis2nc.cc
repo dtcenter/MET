@@ -405,7 +405,9 @@ void setup_netcdf_out(int nhdr) {
    nc_point_obs.set_using_var_id(use_var_id);
 
    NetcdfObsVars *obs_vars = nc_point_obs.get_obs_vars();
-   obs_vars->deflate_level = compress_level;
+   int deflate_level = compress_level;
+   if(deflate_level < 0) deflate_level = conf_info.get_compression_level();
+   obs_vars->deflate_level = deflate_level;
 
    obs_vars->obs_cnt = (int)obs_vector.size();
    mlog << Debug(5) << "setup_netcdf_out() nhdr:\t" << nhdr

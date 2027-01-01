@@ -435,6 +435,9 @@ static void process_command_line(int argc, char **argv) {
    conf_info.process_config(etype, otype, grid_obs_flag, point_obs_flag,
                             &ens_file_list, ctrl_file.nonempty());
 
+   // Use the config file compression level unless -compress was given
+   if(compress_level < 0) compress_level = conf_info.get_compression_level();
+
    // Set output_nc_flag
    out_nc_flag = (grid_obs_flag && !conf_info.nc_info.all_false());
 
@@ -1948,13 +1951,15 @@ static void setup_nc_file(const char *suffix) {
 
    // Add the lat/lon variables
    if(conf_info.nc_info.do_latlon) {
-      write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid);
+      write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid,
+                          compress_level);
    }
 
    // Add grid weight variable
    if(conf_info.nc_info.do_weight) {
       write_netcdf_grid_weight(nc_out.get(), &lat_dim, &lon_dim,
-                               conf_info.grid_weight_flag, wgt_dp, &area_dp);
+                               conf_info.grid_weight_flag, wgt_dp, &area_dp,
+                               compress_level);
    }
 
    return;
@@ -2794,7 +2799,8 @@ static void write_orank_var_float(int i_vx, int i_interp, int i_mask,
    nc_orank_var_sa.add(var_name);
 
    // Define the variable
-   nc_var = add_var(nc_out.get(), (string)var_name, ncFloat, lat_dim, lon_dim);
+   nc_var = add_var(nc_out.get(), (string)var_name, ncFloat,
+                    lat_dim, lon_dim, compress_level);
 
    // Add the variable attributes
    add_var_att_local(conf_info.vx_opt[i_vx].vx_pd.ens_info->get_var_info(),
@@ -2860,7 +2866,8 @@ static void write_orank_var_int(int i_vx, int i_interp, int i_mask,
    nc_orank_var_sa.add(var_name);
 
    // Define the variable
-   nc_var = add_var(nc_out.get(), (string)var_name, ncInt, lat_dim, lon_dim);
+   nc_var = add_var(nc_out.get(), (string)var_name, ncInt,
+                    lat_dim, lon_dim, compress_level);
 
    // Add the variable attributes
    add_var_att_local(conf_info.vx_opt[i_vx].vx_pd.ens_info->get_var_info(),

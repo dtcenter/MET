@@ -81,27 +81,48 @@ void compute_cntinfo(const SL1L2Info &s, CNTInfo &cnt_info) {
       // Compute mean squared error
       cnt_info.mse.v = s.ffbar + s.oobar - 2.0*s.fobar;
 
+      // Rounding of the partial sums can make the MSE negative,
+      // so set values near zero to zero and negative values to bad data
+      if(is_eq(cnt_info.mse.v, 0.0)) {
+         cnt_info.mse.v = 0.0;
+      }
+      else if(cnt_info.mse.v < 0.0) {
+         mlog << Debug(4) << "compute_cntinfo() -> "
+              << "setting the negative MSE (" << cnt_info.mse.v
+              << ") computed from partial sums to bad data.\n";
+         cnt_info.mse.v = bad_data_double;
+      }
+
       // Compute mean squared error skill score
-      double den = cnt_info.ostdev.v * cnt_info.ostdev.v;
-      if(!is_eq(den, 0.0)) {
+      if(double den = cnt_info.ostdev.v * cnt_info.ostdev.v;
+         !is_bad_data(cnt_info.mse.v) && !is_eq(den, 0.0)) {
          cnt_info.msess.v = 1.0 - cnt_info.mse.v / den;
       }
       else {
          cnt_info.msess.v = bad_data_double;
       }
 
-      // Compute standard deviation of the mean error
-      cnt_info.estdev.v = compute_stdev(cnt_info.me.v*n,
-                                        cnt_info.mse.v*n, n);
+      // Compute statistics derived from the MSE
+      if(!is_bad_data(cnt_info.mse.v)) {
 
-      // Compute bias corrected mean squared error (decomposition of MSE)
-      cnt_info.bcmse.v = cnt_info.mse.v - (s.fbar - s.obar)*(s.fbar - s.obar);
+         // Compute standard deviation of the mean error
+         cnt_info.estdev.v = compute_stdev(cnt_info.me.v*n,
+                                           cnt_info.mse.v*n, n);
 
-      // Compute root mean squared error
-      cnt_info.rmse.v = sqrt(cnt_info.mse.v);
+         // Compute bias corrected mean squared error (decomposition of MSE)
+         cnt_info.bcmse.v = cnt_info.mse.v - (s.fbar - s.obar)*(s.fbar - s.obar);
+
+         // Compute root mean squared error
+         cnt_info.rmse.v = sqrt(cnt_info.mse.v);
+      }
+      else {
+         cnt_info.estdev.v = bad_data_double;
+         cnt_info.bcmse.v  = bad_data_double;
+         cnt_info.rmse.v   = bad_data_double;
+      }
 
       // Compute Scatter Index (SI)
-      if(!is_eq(cnt_info.obar.v, 0.0)) {
+      if(!is_bad_data(cnt_info.rmse.v) && !is_eq(cnt_info.obar.v, 0.0)) {
          cnt_info.si.v = cnt_info.rmse.v / cnt_info.obar.v;
       }
       else {

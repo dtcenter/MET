@@ -847,7 +847,8 @@ static void setup_nc_file() {
 
    // Add the lat/lon variables
    if(conf_info.ens_input[0]->nc_info.do_latlon) {
-      write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid);
+      write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid,
+                          conf_info.get_compression_level());
    }
 
    return;
@@ -1201,8 +1202,9 @@ static void write_ens_var_float(GenEnsProdVarInfo *ens_info,
    // Otherwise, add to the list of previously defined variables
    nc_ens_var_sa.add(ens_var_name);
 
+   int deflate_level = conf_info.get_compression_level();
    auto ens_var = add_var(nc_out.get(), (string) ens_var_name,
-                          ncFloat, lat_dim, lon_dim);
+                          ncFloat, lat_dim, lon_dim, deflate_level);
 
    //
    // Construct the variable name attribute

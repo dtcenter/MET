@@ -1939,7 +1939,8 @@ void setup_nc_file() {
 
    // Add the lat/lon variables
    if(conf_info.NcInfo.do_latlon) {
-      write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid);
+      write_netcdf_latlon(nc_out.get(), &lat_dim, &lon_dim, grid,
+                          conf_info.compression_level());
    }
 
    return;
