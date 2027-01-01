@@ -312,8 +312,11 @@ void write_netcdf(const DataPlane &dp, const Grid &grid,
    // Add the projection information
    write_netcdf_proj(f_out.get(), grid, lat_dim, lon_dim);
 
+   int deflate_level = compress_level;
+   if (deflate_level < 0) deflate_level = 0;
+
    // Add the lat/lon variables
-   write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid);
+   write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid, deflate_level);
 
    // Define output variable and attributes
    cs << cs_erase << vinfo->name_attr();
@@ -321,9 +324,6 @@ void write_netcdf(const DataPlane &dp, const Grid &grid,
       !is_netcdf_grdfiletype(ftype)) {
       cs << "_" << vinfo->level_attr();
    }
-
-   int deflate_level = compress_level;
-   if (deflate_level < 0) deflate_level = 0;
 
    NcVar data_var = add_var(f_out.get(), (string)cs, ncFloat, lat_dim, lon_dim, deflate_level);
    add_att(&data_var, "name", (string)cs);

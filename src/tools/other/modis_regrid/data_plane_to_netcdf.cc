@@ -96,11 +96,10 @@ void write_grid_to_netcdf(const DataPlane & plane, const Grid & grid, const char
   // Add the projection information
   write_netcdf_proj(f_out.get(), grid, lat_dim, lon_dim);
 
-  // Add the lat/lon variables
-  write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid);
-
   int deflate_level = get_compress();
-  //if (deflate_level < 0) deflate_level = 0;
+
+  // Add the lat/lon variables
+  write_netcdf_latlon(f_out.get(), &lat_dim, &lon_dim, grid, deflate_level);
 
   // Define variable
   f_var = add_var(f_out.get(), (string)var_info.name(), ncFloat, lat_dim, lon_dim, deflate_level);

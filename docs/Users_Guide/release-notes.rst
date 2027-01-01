@@ -16,6 +16,8 @@ MET Version 13.0.0 Release Notes (YYYYMMDD)
 
      * Fix Point-Stat, Grid-Stat, Plot-Point-Obs, and Point2Grid to print an error instead of exiting silently when the UGRID coordinates file or the point observation variable IDs are missing
        (`#3656 <https://github.com/dtcenter/MET/issues/3656>`_).
+     * Apply the NetCDF compression level as intended in all MET tools that support it
+       (`#3657 <https://github.com/dtcenter/MET/issues/3657>`_).
      * **Fix the UGRID reader to reject level strings that do not select a vertical level of a 3D variable instead of silently reading the lowest level**
        (`#3662 <https://github.com/dtcenter/MET/issues/3662>`_).
 
